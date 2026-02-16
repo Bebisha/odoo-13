@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="end_user_tree_view" model="ir.ui.view">
+        <field name="name">kg.end.user.tree.view</field>
+        <field name="model">kg.end.user</field>
+        <field name="arch" type="xml">
+            <tree string="Branch">
+                <field name="name"/>
+                <field name="city"/>
+                <field name="state_id"/>
+                <field name="country_id"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="end_user_form_view" model="ir.ui.view">
+        <field name="name">kg.end.user.form.view</field>
+        <field name="model">kg.end.user</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <h3>
+                        <field name="name" placeholder="Name" required="1"/>
+                    </h3>
+                    <grouop>
+                        <label for="street" string="Address"/>
+                        <div class="o_address_format">
+                            <field name="street" placeholder="Street..." class="o_address_street"/>
+                            <field name="street2" placeholder="Street 2..." class="o_address_street"/>
+                            <field name="city" placeholder="City" class="o_address_city"/>
+                            <field name="state_id" class="o_address_state" placeholder="State" options='{"no_open": True}'/>
+                            <field name="zip" placeholder="ZIP" class="o_address_zip"/>
+                            <field name="country_id" placeholder="Country" class="o_address_country" options='{"no_open": True, "no_create": True}'/>
+                        </div>
+                    </grouop>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_end_user" model="ir.actions.act_window">
+        <field name="name">End User</field>
+        <field name="res_model">kg.end.user</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_end_user" parent="crm.crm_menu_config" action="action_end_user"
+              name="End User" sequence="35"/>
+
+</odoo>

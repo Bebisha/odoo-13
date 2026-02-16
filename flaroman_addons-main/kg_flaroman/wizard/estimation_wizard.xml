@@ -1,0 +1,51 @@
+<!--<?xml version="1.0" encoding="utf-8"?>-->
+<odoo>
+     <record id="copy_estimation_wizard" model="ir.ui.view">
+        <field name="name">copy.est.wizard.name</field>
+        <field name="model">copy.estimation.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Copy Estimation">
+                <sheet>
+                    <group>
+                        <field name="copy_lead" style="width:75%" options="{'no_open':True,'no_create':True}"/>
+                    </group>
+                    <group>
+                        <field name="estimation_ids"  style="width:75%"   options="{'no_create': True}">
+                            <tree delete="false">
+                                <field name="name"/>
+                                <field name="client"/>
+                                <field name="date_deadline"/>
+                                <field name="location"/>
+                            </tree>
+                        </field>
+                    </group>
+                    <group>
+                        <field name="select_lead" style="width:75%" options="{'no_open':True,'no_create':True}" readonly="1"/>
+                    </group>
+                </sheet>
+                <footer>
+                    <button name="copy_confirm"
+                        string="Copy" type="object"
+                        class="btn-primary"/>
+                    <button string="Cancel"
+                        class="btn-default"
+                        special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_view_wizard" model="ir.actions.act_window">
+        <field name="name">Copy Estimation</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">copy.estimation.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="copy_estimation_wizard"/>
+        <field name="target">new</field>
+    </record>
+
+    <!--<menuitem id="menu_wizard_conf_all" name="Copy Estimation Wizard" action="action_view_wizard"-->
+        <!--parent="crm.crm_menu_root" sequence="6"/>-->
+
+
+</odoo>

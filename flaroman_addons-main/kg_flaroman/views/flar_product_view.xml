@@ -1,0 +1,326 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--Product details-->
+    <record id="kg_flare_product_form" model="ir.ui.view">
+        <field name="name">flare.product.form</field>
+        <field name="model">flare.product</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only"/>
+                        <h1><field name="name" class="oe_inline"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="item_code" required="1"/>
+                            <field name="category"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group>
+                            <field name="product_type"/>
+                            <field name="description"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Sub Products" >
+                            <field name="line_ids" domain="[('flare_category', '=', category)]">
+                                <tree editable="bottom">
+                                    <field name="name"/>
+                                    <field name="flare_category"/>
+                                    <field name="product_uom"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+
+
+
+    <record id="kg_flare_poroducts_tree" model="ir.ui.view">
+        <field name="name">flare.product.tree</field>
+        <field name="model">flare.product</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="item_code"/>
+                <field name="category"/>
+            </tree>
+        </field>
+    </record>
+
+    <record model="ir.actions.act_window" id="flare_products_all">
+        <field name="name">Products</field>
+        <field name="res_model">flare.product</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+
+<!--    sub products-->
+    <record id="kg_flare_sub_product_form" model="ir.ui.view">
+        <field name="name">flare.subproduct.form</field>
+        <field name="model">flare.subproduct</field>
+<!--        <field name="context"></field>-->
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only"/>
+                        <h1><field name="name" class="oe_inline"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="code" required="1"/>
+                            <field name="flare_category"/>
+                            <field name="product_uom"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group>
+                            <field name="product_type"/>
+                            <field name="description"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Materials" >
+                            <field name="line_ids">
+                                <tree editable="bottom">
+                                    <field name="product_variant_id"/>
+                                    <field name="description"/>
+                                    <field name="uom_id"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="product_template_form_view_inherit_flaroman" model="ir.ui.view">
+        <field name="name">product.template.view.form.flaroman.inherit</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='product_variant_id']" position="after">
+            <field name="amount_select"/>
+            <field name="quantity_python_compute" attrs="{'invisible':[('amount_select','!=','code')], 'required':[('amount_select','=','code')]}"/>
+            <field name="amount_fix" attrs="{'invisible':[('amount_select','!=','fix')], 'required':[('amount_select','=','fix')]}"/>
+            </xpath>
+         </field>
+    </record>
+
+
+
+    <record id="kg_flare_sub_poroducts_tree" model="ir.ui.view">
+        <field name="name">flare.subproduct.tree</field>
+        <field name="model">flare.subproduct</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="flare_category"/>
+            </tree>
+        </field>
+    </record>
+
+    <record model="ir.actions.act_window" id="flare_sub_products_all">
+        <field name="name">Sub Products</field>
+        <field name="res_model">flare.subproduct</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+
+
+    <record model="ir.actions.act_window" id="equipment_scope_supply_all">
+        <field name="name">Equipment Scope Supply</field>
+        <field name="res_model">equipment.scope.supply</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+
+
+    <record model="ir.actions.act_window" id="crm_lead_lines_all">
+        <field name="name">Crm Lead Lines</field>
+        <field name="res_model">crm.lead.lines</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+
+<!--    category details-->
+    <record id="kg_flare_product_category_form" model="ir.ui.view">
+        <field name="name">flare.category.form</field>
+        <field name="model">flare.category</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only"/>
+                        <h1><field name="name" class="oe_inline"/></h1>
+                    </div>
+                    <group>
+                        <field name="parent_id"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="crm_lead_lines_form_majees" model="ir.ui.view">
+        <field name="name">crm.lead.lines.form.majees</field>
+        <field name="model">crm.lead.lines</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="forcaste_year1"/>
+                        <field name="forcaste_percent"/>
+                        <field name="forcaste_amount"/>
+                        <field name="currency_id"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+
+
+
+    <record id="equipment_scope_supply_form_majees" model="ir.ui.view">
+        <field name="name">eequipment.scope.supply.form.majees</field>
+        <field name="model">equipment.scope.supply</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+
+
+    <record id="kg_flare_product_category_tree" model="ir.ui.view">
+        <field name="name">flare.category.tree</field>
+        <field name="model">flare.category</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="parent_id"/>
+            </tree>
+        </field>
+    </record>
+
+    <record model="ir.actions.act_window" id="flare_products_category">
+        <field name="name">Product Categories</field>
+        <field name="res_model">flare.category</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="kg_product_template_action" model="ir.actions.act_window">
+        <field name="name">Products</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">product.template</field>
+        <field name="view_mode">kanban,tree,form,activity</field>
+        <field name="view_id" ref="product.product_template_kanban_view"/>
+        <field name="search_view_id" ref="product.product_template_search_view"/>
+        <field name="domain">[('raw_material','=',False)]</field>
+        <field name="context">{"search_default_filter_to_sell":1, "sale_multi_pricelist_product_template": 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new product
+            </p><p>
+                You must define a product for everything you sell or purchase,
+                whether it's a storable product, a consumable or a service.
+            </p>
+        </field>
+    </record>
+
+    <record id="kg_product_raw_material_action" model="ir.actions.act_window">
+        <field name="name">Products</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">product.template</field>
+        <field name="view_mode">kanban,tree,form,activity</field>
+        <field name="view_id" ref="product.product_template_kanban_view"/>
+        <field name="search_view_id" ref="product.product_template_search_view"/>
+        <field name="domain">[('raw_material','=',True)]</field>
+        <field name="context">{"search_default_filter_to_sell":1, "sale_multi_pricelist_product_template": 1, "default_raw_material":True, "sale_ok":False, "purchase_ok":True}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new raw material
+            </p><p>
+                You must define a raw material.
+            </p>
+        </field>
+    </record>
+
+<!--    menu items-->
+    <menuitem id="crm_menu_products"
+        name="Flaroman Products"
+        parent="crm.crm_menu_root"
+        sequence="6"/>
+
+    <menuitem id="menu_flar_products"
+        name="Main Products"
+        parent="crm_menu_products"
+        action="flare_products_all"
+        sequence="0"/>
+
+    <menuitem id="menu_flar_sub_products"
+        name="Sub Products"
+        parent="crm_menu_products"
+        action="flare_sub_products_all"
+        sequence="1"/>
+
+
+    <menuitem id="menu_products_products"
+        name="Packages"
+        parent="crm_menu_products"
+        action="kg_product_template_action"
+        sequence="1"/>
+
+    <menuitem id="menu_raw_material"
+        name="Raw Materials"
+        parent="crm_menu_products"
+        action="kg_product_raw_material_action"
+        sequence="1"/>
+
+
+    <menuitem id="menu_equipment_scope_supply_all"
+        name="Equipment Scope Supply"
+        parent="crm_menu_products"
+        action="equipment_scope_supply_all"
+        sequence="3"/>
+
+    <menuitem id="menu_lead_lines"
+        name="CRM Lead Lines"
+        parent="crm_menu_products"
+        action="crm_lead_lines_all"
+        sequence="3"/>
+
+    <menuitem id="crm_menu_category"
+        name="Products Categories"
+        parent="crm_menu_products"
+        action="flare_products_category"
+        sequence="2"/>
+
+    <menuitem id="menu_main_product_uom_form" name="Units of Measure" parent="crm.crm_menu_root" sequence="6" active="True"/>
+    <menuitem action="uom.product_uom_form_action" id="menu_product_uom_form_action_flaroman" parent="kg_flaroman.menu_main_product_uom_form" sequence="1" active="True"/>
+    <menuitem action="uom.product_uom_categ_form_action" id="menu_product_uom_categ_form_action_flaroman" parent="kg_flaroman.menu_main_product_uom_form" sequence="2" active="True"/>
+
+    <!--<menuitem id="menu_main_product_uom_form_sale" name="Units of Measure" parent="sale.prod_config_main" sequence="6" active="True"/>-->
+    <!--<menuitem action="uom.product_uom_form_action" id="menu_product_uom_form_action_flaroman" parent="kg_flaroman.menu_main_product_uom_form" sequence="1" active="True"/>-->
+    <!--<menuitem action="uom.product_uom_categ_form_action" id="menu_product_uom_categ_form_action_flaroman" parent="kg_flaroman.menu_main_product_uom_form" sequence="2" active="True"/>-->
+
+    <menuitem id="sale.next_id_16" name="Units of Measure" parent="sale.prod_config_main" sequence="6" active="True"/>
+    <menuitem action="uom.product_uom_form_action" id="sale.menu_product_uom_form_action" parent="sale.prod_config_main" sequence="7" active="True"/>
+    <menuitem action="uom.product_uom_categ_form_action" id="sale.menu_product_uom_categ_form_action" parent="sale.prod_config_main" sequence="8" active="True"/>
+
+</odoo>

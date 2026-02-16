@@ -1,0 +1,8 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_general_notes_user,access.general.notes.user,model_general_notes,base.group_user,1,1,1,1
+access_equipment_scope_supply_user,access.equipment.scope.supply.user,model_equipment_scope_supply,base.group_user,1,1,1,1
+access_technician_services_user,access.technician.services.user,model_technician_services,base.group_user,1,1,1,1
+access_terms_conditions_user,access.terms.conditions.user,model_terms_conditions,base.group_user,1,1,1,1
+access_flare_equipment_specification_user,access.flare.equipment.specification.user,model_flare_equipment_specification,base.group_user,1,1,1,1
+access_technical_notes_user,access.technical.notes.user,model_technical_notes,base.group_user,1,1,1,1
+access_equipment_spareparts_user,access.equipment.spareparts.user,model_equipment_spareparts,base.group_user,1,1,1,1

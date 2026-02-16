@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+
+
+	<!-- TQ Received Email Notification-->
+    <record id="stage_qt_notification" model="mail.template">
+        <field name="name">TQ received notification</field>
+        <field name="model_id" ref="kg_flaroman.model_crm_lead"/>
+        <field name="use_default_to" eval="False" />
+        <field name="email_from">${(object.company_id.email) | safe}</field>
+        <field name="email_to">${object.get_receipt()}</field>
+        <field name="lang">${object.env.context.get("lang")}</field>
+        <field name="subject">Notification</field>
+        <field name="body_html" type="html">
+            <p>Dear User,</p><br/>
+            <p>The CRM:<b> ${object.name}</b> TQ is received<br/><br/></p>
+            <p style='font-size:11px;color:#dee2e6'>This is an automated email from odoo ERP</p>
+        </field>
+    </record>
+
+
+</odoo>

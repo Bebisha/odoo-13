@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+         <record id="paperformat_omani" model="report.paperformat">
+        <field name="name">Omani Margin</field>
+        <field name="default" eval="True"/>
+        <field name="format">A4</field>
+        <field name="page_height">0</field>
+        <field name="page_width">0</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">10</field>
+        <field name="margin_bottom">5</field>
+        <field name="margin_left">10</field>
+        <field name="margin_right">5</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">80</field>
+    </record>
+
+    <report
+            id="action_omani_report"
+            string="Print"
+            model="sale.order"
+            report_type="qweb-pdf"
+            file="omani_custom.report_omani_sale_order"
+            name="omani_custom.report_omani_sale_order"
+            print_report_name="'Q - %s' % (object.name)"/>
+<!--            paperformat="omani_custom.paperformat_omani"-->
+<!--         />-->
+
+</odoo>

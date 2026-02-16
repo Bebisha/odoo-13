@@ -1,0 +1,1451 @@
+<!--<?xml version="1.0" encoding="utf-8"?>-->
+<odoo>
+    <record id="crm_estimation_form" model="ir.ui.view">
+        <field name="name">crm.estimation.form.majees</field>
+        <field name="model">crm.estimation</field>
+        <field name="arch" type="xml">
+            <form create="0">
+                <header>
+                    <button name="create_revision" string="Create Revision" type="object"  class="oe_highlight" attrs="{'invisible':[('rev','=',True)]}"/>
+                    <button string="Approve" name="action_approve_estimation" states="draft" type="object" class="oe_highlight" groups="kg_flaroman.group_hr_management"/>
+                    <button string="New Quotation" name="action_sale_quotations_new" states="approved" type="object" class="oe_highlight"/>
+                    <!--<button name="add_latest_changes" string="Add Latest Unit Price" type="object"   class="oe_highlight"/>-->
+                    <field name="state" widget="statusbar" statusbar_visible="draft,approved"/>
+                </header>
+
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button class="oe_stat_button" type="object"
+                            name="action_view_sale_quotation" icon="fa-pencil-square-o">
+                            <field name="quotation_count" widget="statinfo" string="Quotations"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only"/>
+                        <h1><field name="name" class="oe_inline"/></h1>
+                        <label for="rev" string="Revision"/>
+                        <field name="rev" nolabel="1" readonly="1"/>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="client" required="1"/>
+                            <field name="location"/>
+                            <field name="date_deadline"/>
+                        </group>
+                        <group>
+                            <field name="description"/>
+                            <field name="estimation_revision" readonly="1"/>
+                            <field name="company_id"/>
+                            <field name="currency_id"/>
+                            <field name="conversion_rate" readonly="1"/>
+                            <field name="opportunity_id"/>
+                        </group>
+                        <group>
+                            <field name="note"/>
+                            <field name="base_currency_id" readonly="1" invisible="1"/>
+                            <field name="quotation_type"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Summary" name="estimate_summary">
+                            <b><i><separator string="Flare Product" style="margin-left:0% !important"/></i></b>
+                            <field name="flaroman_prdt_id">
+                                <tree editable="bottom">
+                                    <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="description"/>
+                                    <field name="cost"/>
+                                    <field name="markup" groups="kg_flaroman.group_hr_management"/>
+                                    <field name="retail" sum="EQUIPMENT TOTAL" groups="kg_flaroman.group_hr_management"/>
+                                </tree>
+                            </field>
+                            <br></br>
+                            <br></br>
+                            <br></br>
+                            <b><i><separator string="Calculations" style="margin-left:0% !important"/></i></b>
+                            <div>
+                                <group>
+                                    <group>
+                                        <field name="delivery_quote"/>
+                                        <field name="percentage_usage_pm" widget="Percent"/>
+                                        <field name="percentage_oh" widget="Percent"/>
+                                        <separator/>
+                                    </group>
+                                    <group>
+                                        <field name="project_cost_per_month" groups="kg_flaroman.group_hr_management"/>
+                                        <field name="oh_cost_per_month" groups="kg_flaroman.group_hr_management"/>
+                                        <field name="charge_out_rate_per_hr" groups="kg_flaroman.group_hr_management"/>
+                                        <field name="add_qaqc_charge" groups="kg_flaroman.group_hr_management"/>
+                                        <separator orientation="vertical" />
+                                    </group>
+                                    <group>
+                                        <field name="hour_week_project"/>
+                                        <field name="total_weeks_needed"/>
+                                        <separator orientation="vertical" />
+                                    </group>
+                                    <group>
+                                        <field name="draft_rate_per_hr"/>
+                                        <separator orientation="vertical" />
+                                    </group>
+                                    <group>
+                                        <field name="project_contigency_percentage" widget="Percent"/>
+                                        <field name="finance_cost_percentage" widget="Percent"/>
+                                        <field name="agent_sales_commission_percentage" widget="Percent"/>
+                                        <field name="pdo_training_fund_percentage" widget="Percent"/>
+                                        <separator orientation="vertical" />
+                                    </group>
+                                    <group>
+<!--                                        <field name="equipment_tot"/>-->
+                                        <!--<field name="structural_cost"/>-->
+                                        <field name="net_profit_margin_percentage" widget="Percent"/>
+                                        <field name="negotition_margin_percentage" widget="Percent"/>
+                                        <separator orientation="vertical" />
+                                    </group>
+                                </group>
+                                <group name="note_group" col="12">
+                                <group class="oe_subtotal_footer oe_left" colspan="6" name="equipment_total">
+                                    <div class="oe_subtotal_footer_separator oe_inline o_td_label">
+                                        <label for="equipment_tot" />
+                                    </div>
+                                    <field name="equipment_tot" nolabel="1" class="oe_subtotal_footer_separator" widget='monetary' options="{'currency_field': 'currency_id'}"/>
+                                    <br/>
+                                    <br/>
+
+                                    <field name="structural_cost"/>
+                                    <field name="design_drafting"/>
+                                    <field name="pm_pe_qaqc"/>
+                                    <br/>
+                                    <br/>
+                                    <div class="oe_subtotal_footer_separator oe_inline o_td_label">
+                                        <label for="sub_total" />
+                                    </div>
+                                    <field name="sub_total" nolabel="1" class="oe_subtotal_footer_separator" widget='monetary' options="{'currency_field': 'currency_id'}"/>
+                                    <br/>
+                                    <br/>
+                                    <field name="oh_contribution_charge"/>
+                                    <div class="oe_subtotal_footer_separator oe_inline o_td_label">
+                                        <label for="total_cost_oh_contribution" />
+                                    </div>
+                                    <field name="total_cost_oh_contribution" nolabel="1" class="oe_subtotal_footer_separator" widget='monetary' options="{'currency_field': 'currency_id'}"/>
+                                    <br/>
+                                    <br/>
+                                    <field name="project_contigency"/>
+                                    <div class="oe_subtotal_footer_separator oe_inline o_td_label">
+                                        <label for="project_contigency_total" />
+                                    </div>
+                                    <field name="project_contigency_total" nolabel="1" class="oe_subtotal_footer_separator" widget='monetary' options="{'currency_field': 'currency_id'}"/>
+                                    <br/>
+
+                                    <field name="net_profit_margin"/>
+                                    <div class="oe_subtotal_footer_separator oe_inline o_td_label">
+                                        <label for="net_profit_margin_total" />
+                                    </div>
+                                    <field name="net_profit_margin_total" nolabel="1" class="oe_subtotal_footer_separator" widget='monetary' options="{'currency_field': 'currency_id'}"/>
+                                    <br/>
+
+                                    <field name="finance_cost"/>
+                                    <div class="oe_subtotal_footer_separator oe_inline o_td_label">
+                                        <label for="finance_cost_total" />
+                                    </div>
+                                    <field name="finance_cost_total" nolabel="1" class="oe_subtotal_footer_separator" widget='monetary' options="{'currency_field': 'currency_id'}"/>
+                                    <br/>
+
+                                    <field name="agent_sales_commission"/>
+                                    <div class="oe_subtotal_footer_separator oe_inline o_td_label">
+                                        <label for="agent_sales_commission_total" />
+                                    </div>
+                                    <field name="agent_sales_commission_total" nolabel="1" class="oe_subtotal_footer_separator" widget='monetary' options="{'currency_field': 'currency_id'}"/>
+                                    <br/>
+
+                                    <field name="negotition_margin"/>
+                                    <div class="oe_subtotal_footer_separator oe_inline o_td_label">
+                                        <label for="negotition_margin_total" />
+                                    </div>
+                                    <field name="negotition_margin_total" nolabel="1" class="oe_subtotal_footer_separator" widget='monetary' options="{'currency_field': 'currency_id'}"/>
+                                    <br/>
+
+                                    <field name="pdo_training_fund"/>
+                                    <div class="oe_subtotal_footer_separator oe_inline o_td_label">
+                                        <label for="pdo_training_fund_total" />
+                                    </div>
+                                    <field name="pdo_training_fund_total" nolabel="1" class="oe_subtotal_footer_separator" widget='monetary' options="{'currency_field': 'currency_id'}"/>
+
+                                    <br/>
+                                    <br/>
+                                    <div class="oe_subtotal_footer_separator oe_inline o_td_label">
+                                        <label for="total_selling_price" />
+                                    </div>
+                                    <field name="total_selling_price" nolabel="1" class="oe_subtotal_footer_separator" widget='monetary' options="{'currency_field': 'currency_id'}"/>
+                                    <br></br>
+
+                                    <field name="bid_price" class="oe_subtotal_footer_separator" widget='monetary' options="{'currency_field': 'currency_id'}"/>
+
+                                </group>
+                                <group class="oe_subtotal_footer oe_right" colspan="6" name="equipment_total">
+                                    <div class="oe_subtotal_footer_separator oe_inline o_td_label">
+                                        <label for="equipment_tot_perc" />
+                                    </div>
+                                    <field name="equipment_tot_perc" nolabel="1" class="oe_subtotal_footer_separator"/>
+                                    <br/>
+                                    <br/>
+                                    <field name="structural_cost_perc"/>
+                                    <field name="design_drafting_perc"/>
+                                    <field name="pm_pe_qaqc_perc"/>
+                                    <br/>
+                                    <br/>
+                                    <div class="oe_subtotal_footer_separator oe_inline o_td_label">
+                                        <label for="project_mngmt_perc_ttl" string="Total(%)"/>
+                                    </div>
+                                    <field name="project_mngmt_perc_ttl" nolabel="1" class="oe_subtotal_footer_separator"/>
+                                    <br/>
+                                    <field name="oh_contribution_charge_perc"/>
+                                    <br/>
+                                    <br/>
+                                    <br/>
+                                    <br/>
+                                    <br/>
+                                    <br/>
+                                    <field name="project_contigency_perc"/>
+                                    <br/>
+                                    <br/>
+                                    <br/>
+                                    <br/>
+                                    <br/>
+                                    <field name="net_profit_margin_perc"/>
+                                    <br/>
+                                    <br/>
+                                    <br/>
+                                    <field name="finance_cost_perc"/>
+                                    <br/>
+                                    <br/>
+                                    <br/>
+                                    <field name="agent_sales_commission_perc"/>
+                                    <br/>
+                                    <br/>
+                                    <br/>
+                                    <br/>
+                                    <br/>
+                                    <br/>
+                                    <field name="negotition_margin_perc"/>
+                                    <br/>
+                                    <br/>
+                                    <br/>
+                                    <br/>
+                                    <br/>
+                                    <br/>
+                                    <field name="pdo_training_fund_perc"/>
+                                    <br/>
+                                    <br/>
+                                    <br/>
+                                    <br/>
+                                    <div class="oe_subtotal_footer_separator oe_inline o_td_label">
+                                        <label for="ttl_perc"  string="Total(%)"/>
+                                    </div>
+                                    <field name="ttl_perc" nolabel="1" class="oe_subtotal_footer_separator" />
+
+                                </group>
+                                <div class="oe_clear"/>
+                            </group>
+                            </div>
+                        </page>
+                        <page string="AP FLARE TIP" name="estimate_summary_ap_flare_tip">
+                            <group>
+                                <div class="o_row">
+                                     <field name="product_1" nolabel="1"/>
+                                     <label for="ap_qty_1"/>
+                                     <field name="ap_qty_1"/>
+                                 </div>
+                                <div class="o_row">
+                                     <field name="product_2" nolabel="1"/>
+                                     <label for="ap_qty_2"/>
+                                     <field name="ap_qty_2"/>
+                                 </div>
+                                <div class="o_row">
+                                     <field name="product_3" nolabel="1"/>
+                                     <label for="ap_qty_3"/>
+                                     <field name="ap_qty_3"/>
+                                 </div>
+                            </group>
+                            <b><i><separator string="WINDSHROUD (3 MM THK)" style="margin-left:0% !important"/></i></b>
+                            <field name="ap_flare_tip_ids1" nolabel="1">
+                                <tree editable="bottom">
+                                    <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <br></br>
+                            <br></br>
+                            <br></br>
+                            <b><i><separator string="FLARE TIP (9 MM THK MAIN BODY)" style="margin-left:0% !important"/></i></b>
+                            <field name="ap_flare_tip_ids2" nolabel="1">
+                                <tree editable="bottom">
+                                   <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <br></br>
+                            <br></br>
+                            <br></br>
+                            <b><i><separator string="AIR RISER (6 MM THK MAIN BODY)" style="margin-left:0% !important"/></i></b>
+                            <field name="ap_flare_tip_ids3" nolabel="1">
+                                <tree editable="bottom">
+                                   <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <b><i><separator string="Labour Charge" style="margin-left:0% !important"/></i></b>
+                            <field name="ap_flare_tip_ids4" nolabel="1">
+                                <tree editable="bottom">
+                                   <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <group class="oe_subtotal_footer oe_right" colspan="2" name="ap_flare_tip_ttl">
+                                <div class="oe_subtotal_footer_separator oe_inline o_td_label">
+                                    <label for="ap_flare_tip_ttl" string="Total Package Price"/>
+                                </div>
+                                <field name="ap_flare_tip_ttl" nolabel="1" class="oe_subtotal_footer_separator" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            </group>
+                        </page>
+                        <page string="HP FLARE TIP" name="estimate_summary_ap_flare_tip">
+                            <div class="o_row">
+                                 <field name="product_1" nolabel="1"/>
+                                 <label for="hp_qty_1"/>
+                                 <field name="hp_qty_1"/>
+                             </div>
+                            <div class="o_row">
+                                 <field name="product_2" nolabel="1"/>
+                                 <label for="hp_qty_2"/>
+                                 <field name="hp_qty_2"/>
+                             </div>
+                            <div class="o_row">
+                                 <field name="product_3" nolabel="1"/>
+                                 <label for="hp_qty_3"/>
+                                 <field name="hp_qty_3"/>
+                             </div>
+                            <b><i><separator string="WINDSHROUD (3 MM THK)" style="margin-left:0% !important"/></i></b>
+                            <field name="hp_flare_tip_ids1" nolabel="1">
+                                <tree editable="bottom">
+                                    <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <br></br>
+                            <br></br>
+                            <br></br>
+                            <b><i><separator string="FLARE TIP (9 MM THK MAIN BODY)" style="margin-left:0% !important"/></i></b>
+                            <field name="hp_flare_tip_ids2" nolabel="1">
+                                <tree editable="bottom">
+                                   <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <br></br>
+                            <br></br>
+                            <br></br>
+                            <b><i><separator string="AIR RISER (6 MM THK MAIN BODY)" style="margin-left:0% !important"/></i></b>
+                            <field name="hp_flare_tip_ids3" nolabel="1">
+                                <tree editable="bottom">
+                                   <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <b><i><separator string="Labour Charge" style="margin-left:0% !important"/></i></b>
+                            <field name="hp_flare_tip_ids4" nolabel="1">
+                                <tree editable="bottom">
+                                   <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <group class="oe_subtotal_footer oe_right" colspan="2" name="hp_flare_tip_ttl">
+                                <div class="oe_subtotal_footer_separator oe_inline o_td_label">
+                                    <label for="hp_flare_tip_ttl" string="Total Package Price"/>
+                                </div>
+                                <field name="hp_flare_tip_ttl" nolabel="1" class="oe_subtotal_footer_separator" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            </group>
+
+                        </page>
+                        <page string="AP BLOWER" name="estimate_summary_ap_blower">
+                            <b><i><separator string="API 560 BLOWER SYSTEM" style="margin-left:0% !important"/></i></b>
+                            <field name="ap_blower_ids1" nolabel="1">
+                                <tree editable="bottom">
+                                    <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <b><i><separator string="Typical Blower Prices" style="margin-left:0% !important"/></i></b>
+                            <field name="ap_blower_ids2" nolabel="1">
+                                <tree editable="bottom">
+                                   <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <b><i><separator string="Eexd Motor Prices" style="margin-left:0% !important"/></i></b>
+                            <field name="ap_blower_ids3" nolabel="1">
+                                <tree editable="bottom">
+                                   <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <b><i><separator string="Filter Access Platform / Ladder" style="margin-left:0% !important"/></i></b>
+                            <field name="ap_blower_ids4" nolabel="1">
+                                <tree editable="bottom">
+                                   <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <b><i><separator string="VFD MoSiemen Motor" style="margin-left:0% !important"/></i></b>
+                            <field name="ap_blower_ids5" nolabel="1">
+                                <tree editable="bottom">
+                                   <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <b><i><separator string="VFD for Blower Motor" style="margin-left:0% !important"/></i></b>
+                            <field name="ap_blower_ids6" nolabel="1">
+                                <tree editable="bottom">
+                                   <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <b><i><separator string="AIRLINE" style="margin-left:0% !important"/></i></b>
+                            <field name="ap_blower_ids7" nolabel="1">
+                                <tree editable="bottom">
+                                   <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <b><i><separator string="Miscelaneous" style="margin-left:0% !important"/></i></b>
+                            <field name="ap_blower_ids8" nolabel="1">
+                                <tree editable="bottom">
+                                   <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <group class="oe_subtotal_footer oe_right" colspan="2" name="ap_blower_ttl">
+                                <div class="oe_subtotal_footer_separator oe_inline o_td_label">
+                                    <label for="ap_blower_ttl" string="Total Package Price"/>
+                                </div>
+                                <field name="ap_blower_ttl" nolabel="1" class="oe_subtotal_footer_separator" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            </group>
+
+                        </page>
+                        <page string="HP BLOWER" name="estimate_summary_ap_blower">
+                            <b><i><separator string="API 560 BLOWER SYSTEM" style="margin-left:0% !important"/></i></b>
+                            <field name="hp_blower_ids1" nolabel="1">
+                                <tree editable="bottom">
+                                    <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <br></br>
+                            <br></br>
+                            <br></br>
+                            <b><i><separator string="Typical Blower Prices" style="margin-left:0% !important"/></i></b>
+                            <field name="hp_blower_ids2" nolabel="1">
+                                <tree editable="bottom">
+                                   <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <br></br>
+                            <br></br>
+                            <br></br>
+                            <b><i><separator string="Eexd Motor Prices" style="margin-left:0% !important"/></i></b>
+                            <field name="hp_blower_ids3" nolabel="1">
+                                <tree editable="bottom">
+                                   <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <b><i><separator string="Filter Access Platform / Ladder" style="margin-left:0% !important"/></i></b>
+                            <field name="hp_blower_ids4" nolabel="1">
+                                <tree editable="bottom">
+                                   <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <b><i><separator string="VFD MoSiemen Motor" style="margin-left:0% !important"/></i></b>
+                            <field name="hp_blower_ids5" nolabel="1">
+                                <tree editable="bottom">
+                                   <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <b><i><separator string="VFD for Blower Motor" style="margin-left:0% !important"/></i></b>
+                            <field name="hp_blower_ids6" nolabel="1">
+                                <tree editable="bottom">
+                                   <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <b><i><separator string="AIRLINE" style="margin-left:0% !important"/></i></b>
+                            <field name="hp_blower_ids7" nolabel="1">
+                                <tree editable="bottom">
+                                   <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <b><i><separator string="Miscelaneous" style="margin-left:0% !important"/></i></b>
+                            <field name="hp_blower_ids8" nolabel="1">
+                                <tree editable="bottom">
+                                   <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <group class="oe_subtotal_footer oe_right" colspan="2" name="hp_blower_ttl">
+                                <div class="oe_subtotal_footer_separator oe_inline o_td_label">
+                                    <label for="hp_blower_ttl" string="Total Package Price"/>
+                                </div>
+                                <field name="hp_blower_ttl" nolabel="1" class="oe_subtotal_footer_separator" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            </group>
+
+                        </page>
+                        <page string="AP ICP" name="estimate_summary_ap_blower">
+                            <b><i><separator string="BALIGA ICP TO PDO SPECIFICATIONS C/W 316SS ENCLSOURE" style="margin-left:0% !important"/></i></b>
+                            <field name="ap_icp_ids1" nolabel="1">
+                                <tree editable="bottom">
+                                    <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <br></br>
+                            <br></br>
+                            <br></br>
+                            <b><i><separator string="ENCLOSURES" style="margin-left:0% !important"/></i></b>
+                            <field name="ap_icp_ids2" nolabel="1">
+                                <tree editable="bottom">
+                                   <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <br></br>
+                            <br></br>
+                            <br></br>
+                            <b><i><separator string="ICP ENCLOSURE INTERNAL COMPONENTS" style="margin-left:0% !important"/></i></b>
+                            <field name="ap_icp_ids3" nolabel="1">
+                                <tree editable="bottom">
+                                   <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <b><i><separator string="ADAPTERS, FLEX CONDUITS, GUAs" style="margin-left:0% !important"/></i></b>
+                            <field name="ap_icp_ids4" nolabel="1">
+                                <tree editable="bottom">
+                                   <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <b><i><separator string="CUSTOMS DUTY" style="margin-left:0% !important"/></i></b>
+                            <div>
+                                <group>
+                                    <group>
+                                        <field name="custom_duty"/>
+                                        <field name="custom_amount"  widget="monetary"/>
+                                    </group>
+                                </group>
+                            </div>
+
+<!--                                    <field name="custom_duty"/>-->
+<!--                                    <field name="custom_amount" widget="monetary"/>-->
+<!--                            </field>-->
+                            <b><i><separator string="LABOUR" style="margin-left:0% !important"/></i></b>
+                            <field name="ap_icp_ids5" nolabel="1">
+                                <tree editable="bottom">
+                                   <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <group class="oe_subtotal_footer oe_right" colspan="2" name="ap_icp_ttl">
+                                <div class="oe_subtotal_footer_separator oe_inline o_td_label">
+                                    <label for="ap_icp_ttl" string="Total for ICP"/>
+                                </div>
+                                <field name="ap_icp_ttl" nolabel="1" class="oe_subtotal_footer_separator" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            </group>
+
+                        </page>
+                        <page string="Stands &amp; Skids" name="estimate_summary_ap_blower">
+                            <b><i><separator string="Stands &amp; Skids" style="margin-left:0% !important"/></i></b>
+                            <field name="stand_skid_ids" nolabel="1">
+                                <tree editable="bottom">
+                                    <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <group class="oe_subtotal_footer oe_right" colspan="2" name="stand_skid_ttl">
+                                <div class="oe_subtotal_footer_separator oe_inline o_td_label">
+                                    <label for="stand_skid_ttl" string="Total Package Price"/>
+                                </div>
+                                <field name="stand_skid_ttl" nolabel="1" class="oe_subtotal_footer_separator" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            </group>
+                        </page>
+                        <page string="Pilot &amp; Misc Instruments" name="estimate_summary_ap_blower">
+                            <b><i><separator string="AWL" style="margin-left:0% !important"/></i></b>
+                            <field name="pilot_misc_ids1" nolabel="1">
+                                <tree editable="bottom">
+                                    <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <br></br>
+                            <br></br>
+                            <br></br>
+                            <b><i><separator string="HTF Purge Loose Instruments TQ5 B16" style="margin-left:0% !important"/></i></b>
+                            <field name="pilot_misc_ids2" nolabel="1">
+                                <tree editable="bottom">
+                                   <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <br></br>
+                            <br></br>
+                            <br></br>
+                            <b><i><separator string="IR" style="margin-left:0% !important"/></i></b>
+                            <field name="pilot_misc_ids3" nolabel="1">
+                                <tree editable="bottom">
+                                   <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <b><i><separator string="SPARES" style="margin-left:0% !important"/></i></b>
+                            <field name="pilot_misc_ids4" nolabel="1">
+                                <tree editable="bottom">
+                                   <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <b><i><separator string="Airline / Support" style="margin-left:0% !important"/></i></b>
+                            <field name="pilot_misc_ids5" nolabel="1">
+                                <tree editable="bottom">
+                                   <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <b><i><separator string="Miscelaneous" style="margin-left:0% !important"/></i></b>
+                            <field name="pilot_misc_ids6" nolabel="1">
+                                <tree editable="bottom">
+                                   <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <group class="oe_subtotal_footer oe_right" colspan="2" name="pilot_misc_ttl">
+                                <div class="oe_subtotal_footer_separator oe_inline o_td_label">
+                                    <label for="pilot_misc_ttl" string="Total Package Price"/>
+                                </div>
+                                <field name="pilot_misc_ttl" nolabel="1" class="oe_subtotal_footer_separator" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            </group>
+
+                        </page>
+                        <page string="HP-Pilots" name="estimate_summary_ap_blower">
+                            <b><i><separator string="FLAROMAN PILOT IGNITORS MODEL 2000" style="margin-left:0% !important"/></i></b>
+                            <field name="hp_pilot_ids1" nolabel="1">
+                                <tree editable="bottom">
+                                    <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <br></br>
+                            <br></br>
+                            <br></br>
+                            <b><i><separator string="FLAROMAN PILOT MODEL RF-2000-WS-TC-SI" style="margin-left:0% !important"/></i></b>
+                            <field name="hp_pilot_ids2" nolabel="1">
+                                <tree editable="bottom">
+                                   <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <br></br>
+                            <br></br>
+                            <br></br>
+                            <b><i><separator string="PILOT / FFG MANIFOLD MATERIAL" style="margin-left:0% !important"/></i></b>
+                            <field name="hp_pilot_ids3" nolabel="1">
+                                <tree editable="bottom">
+                                   <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <b><i><separator string="PILOT FFG / EXTRA THERMOWELL ADDER MATERIAL" style="margin-left:0% !important"/></i></b>
+                            <field name="hp_pilot_ids4" nolabel="1">
+                                <tree editable="bottom">
+                                   <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <b><i><separator string="THERMOCOUPLE SYSTEM" style="margin-left:0% !important"/></i></b>
+                            <field name="hp_pilot_ids5" nolabel="1">
+                                <tree editable="bottom">
+                                   <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <b><i><separator string="IGNITOR POWER SUPPLY" style="margin-left:0% !important"/></i></b>
+                            <field name="hp_pilot_ids6" nolabel="1">
+                                <tree editable="bottom">
+                                   <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <b><i><separator string="PILOT  FFG ADDER LABOUR" style="margin-left:0% !important"/></i></b>
+                            <field name="hp_pilot_ids7" nolabel="1">
+                                <tree editable="bottom">
+                                   <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <b><i><separator string="MISC LABOUR" style="margin-left:0% !important"/></i></b>
+                            <field name="hp_pilot_ids8" nolabel="1">
+                                <tree editable="bottom">
+                                   <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <group class="oe_subtotal_footer oe_right" colspan="2" name="hp_pilot_ttl">
+                                <div class="oe_subtotal_footer_separator oe_inline o_td_label">
+                                    <label for="hp_pilot_ttl" string="Total Package Price"/>
+                                </div>
+                                <field name="hp_pilot_ttl" nolabel="1" class="oe_subtotal_footer_separator" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            </group>
+
+                        </page>
+                        <page string="AP-Pilots" name="estimate_summary_ap_blower">
+                            <b><i><separator string="FLAROMAN PILOT IGNITORS MODEL 2000" style="margin-left:0% !important"/></i></b>
+                            <field name="ap_pilot_ids1" nolabel="1">
+                                <tree editable="bottom">
+                                    <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <br></br>
+                            <br></br>
+                            <br></br>
+                            <b><i><separator string="FLAROMAN PILOT MODEL RF-2000-WS-TC-SI" style="margin-left:0% !important"/></i></b>
+                            <field name="ap_pilot_ids2" nolabel="1">
+                                <tree editable="bottom">
+                                   <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <br></br>
+                            <br></br>
+                            <br></br>
+                            <b><i><separator string="PILOT / FFG MANIFOLD MATERIAL" style="margin-left:0% !important"/></i></b>
+                            <field name="ap_pilot_ids3" nolabel="1">
+                                <tree editable="bottom">
+                                   <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <b><i><separator string="PILOT FFG / EXTRA THERMOWELL ADDER MATERIAL" style="margin-left:0% !important"/></i></b>
+                            <field name="ap_pilot_ids4" nolabel="1">
+                                <tree editable="bottom">
+                                   <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <b><i><separator string="THERMOCOUPLE SYSTEM" style="margin-left:0% !important"/></i></b>
+                            <field name="ap_pilot_ids5" nolabel="1">
+                                <tree editable="bottom">
+                                   <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <b><i><separator string="IGNITOR POWER SUPPLY" style="margin-left:0% !important"/></i></b>
+                            <field name="ap_pilot_ids6" nolabel="1">
+                                <tree editable="bottom">
+                                   <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <b><i><separator string="PILOT  FFG ADDER LABOUR" style="margin-left:0% !important"/></i></b>
+                            <field name="ap_pilot_ids7" nolabel="1">
+                                <tree editable="bottom">
+                                   <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <b><i><separator string="MISC LABOUR" style="margin-left:0% !important"/></i></b>
+                            <field name="ap_pilot_ids8" nolabel="1">
+                                <tree editable="bottom">
+                                   <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <group class="oe_subtotal_footer oe_right" colspan="2" name="ap_pilot_ttl">
+                                <div class="oe_subtotal_footer_separator oe_inline o_td_label">
+                                    <label for="ap_pilot_ttl" string="Total Package Price"/>
+                                </div>
+                                <field name="ap_pilot_ttl" nolabel="1" class="oe_subtotal_footer_separator" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            </group>
+
+                        </page>
+                        <page string="PDO Instruments" name="estimate_summary_pdo_instruments">
+                            <b><i><separator string="316SS NPT VALVES AND INSTRUMENTATION" style="margin-left:0% !important"/></i></b>
+                            <field name="pdo_instruments_ids1" nolabel="1">
+                                <tree editable="bottom">
+                                    <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <br></br>
+                            <br></br>
+                            <br></br>
+                            <b><i><separator string="316SS INSTRUMENTATION PIPING / FITTINGS / FLANGES" style="margin-left:0% !important"/></i></b>
+                            <field name="pdo_instruments_ids2" nolabel="1">
+                                <tree editable="bottom">
+                                   <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <br></br>
+                            <br></br>
+                            <br></br>
+                            <b><i><separator string="316SS SWAGELOCK FITTINGS / TUBING" style="margin-left:0% !important"/></i></b>
+                            <field name="pdo_instruments_ids3" nolabel="1">
+                                <tree editable="bottom">
+                                   <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <b><i><separator string="LABOUR / NDE TO WELD PIPE SPOOLS" style="margin-left:0% !important"/></i></b>
+                            <field name="pdo_instruments_ids4" nolabel="1">
+                                <tree editable="bottom">
+                                   <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <group class="oe_subtotal_footer oe_right" colspan="2" name="pdo_instruments_ttl">
+                                <div class="oe_subtotal_footer_separator oe_inline o_td_label">
+                                    <label for="pdo_instruments_ttl" string="Total Package Price"/>
+                                </div>
+                                <field name="pdo_instruments_ttl" nolabel="1" class="oe_subtotal_footer_separator" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            </group>
+
+                        </page>
+                        <page string="Guy wire package" name="estimate_summary_pdo_instruments">
+                            <b><i><separator string="GUY WIRES AND HARDWARE" style="margin-left:0% !important"/></i></b>
+                            <field name="guy_wire_package_ids" nolabel="1">
+                                <tree editable="bottom">
+                                    <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <group class="oe_subtotal_footer oe_right" colspan="2" name="guy_wire_package_ttl">
+                                <div class="oe_subtotal_footer_separator oe_inline o_td_label">
+                                    <label for="guy_wire_package_ttl" string="Total Package Price"/>
+                                </div>
+                                <field name="guy_wire_package_ttl" nolabel="1" class="oe_subtotal_footer_separator" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            </group>
+
+                        </page>
+
+                        <page string="ACWL" name="estimate_summary_pdo_instruments">
+                            <b><i><separator string="AIRCRAFT WARNING LIGHT PACKAGE" style="margin-left:0% !important"/></i></b>
+                            <field name="acwl_ids" nolabel="1">
+                                <tree editable="bottom">
+                                    <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <group class="oe_subtotal_footer oe_right" colspan="2" name="acwl_ttl">
+                                <div class="oe_subtotal_footer_separator oe_inline o_td_label">
+                                    <label for="acwl_ttl" string="Total Package Price"/>
+                                </div>
+                                <field name="acwl_ttl" nolabel="1" class="oe_subtotal_footer_separator" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            </group>
+
+                        </page>
+
+                        <page string="IR MONITORS" name="estimate_summary_pdo_instruments">
+                            <b><i><separator string="IR MONITORS" style="margin-left:0% !important"/></i></b>
+                            <field name="ir_monitor_ids" nolabel="1">
+                                <tree editable="bottom">
+                                    <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <group class="oe_subtotal_footer oe_right" colspan="2" name="ir_monitor_ttl">
+                                <div class="oe_subtotal_footer_separator oe_inline o_td_label">
+                                    <label for="ir_monitor_ttl" string="Total Package Price"/>
+                                </div>
+                                <field name="ir_monitor_ttl" nolabel="1" class="oe_subtotal_footer_separator" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            </group>
+
+                        </page>
+                        <page string="Crate &amp; Shipping" name="estimate_summary_pdo_instruments">
+                            <b><i><separator string="MATERIAL/LABOUR TO CRATE FLARE TIP/PILOTS/TCS/MANIFOLD" style="margin-left:0% !important"/></i></b>
+                            <field name="crate_shipping_ids1" nolabel="1">
+                                <tree editable="bottom">
+                                    <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <b><i><separator string="MATERIAL / LABOUR TO CRATE ICP / INSTRUMENT SKID" style="margin-left:0% !important"/></i></b>
+                            <field name="crate_shipping_ids2" nolabel="1">
+                                <tree editable="bottom">
+                                    <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <b><i><separator string="MATERIAL/LABOUR TO CRATE CABLE/HARDWARE/WIRE/CONDUIT/BOLTING/ETC." style="margin-left:0% !important"/></i></b>
+                            <field name="crate_shipping_ids3" nolabel="1">
+                                <tree editable="bottom">
+                                    <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <b><i><separator string="MISC FLARE SYSTEM FREIGHT" style="margin-left:0% !important"/></i></b>
+                            <field name="crate_shipping_ids4" nolabel="1">
+                                <tree editable="bottom">
+                                    <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <b><i><separator string="MISC FLARE SYSTEM FREIGHT TO OMAN PORT" style="margin-left:0% !important"/></i></b>
+                            <field name="crate_shipping_ids5" nolabel="1">
+                                <tree editable="bottom">
+                                    <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <group class="oe_subtotal_footer oe_right" colspan="2" name="crate_shipping_ttl">
+                                <div class="oe_subtotal_footer_separator oe_inline o_td_label">
+                                    <label for="crate_shipping_ttl" string="Total Package Price"/>
+                                </div>
+                                <field name="crate_shipping_ttl" nolabel="1" class="oe_subtotal_footer_separator" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            </group>
+
+                        </page>
+
+                        <page string="FLARE STACK " name="estimate_summary_pdo_instruments">
+                            <b><i><separator string="MATERIAL" style="margin-left:0% !important"/></i></b>
+                            <field name="flare_stack_ids1" nolabel="1">
+                                <tree editable="bottom">
+                                    <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <b><i><separator string="1 - PILOT LINE / 2 - FFG LINE" style="margin-left:0% !important"/></i></b>
+                            <field name="flare_stack_ids2" nolabel="1">
+                                <tree editable="bottom">
+                                    <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <b><i><separator string="GUY WIRES AND HARDWARE" style="margin-left:0% !important"/></i></b>
+                            <field name="flare_stack_ids3" nolabel="1">
+                                <tree editable="bottom">
+                                    <field name="product"/>
+                                    <field name="item_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="manual_change_qty"/>
+                                    <field name="manual_change_up"/>
+                                    <field name="unit_cost"/>
+                                    <field name="total_cost" sum="Sub Total"  widget="monetary"/>
+                                </tree>
+                            </field>
+                            <group class="oe_subtotal_footer oe_right" colspan="2" name="flare_stack_ttl">
+                                <div class="oe_subtotal_footer_separator oe_inline o_td_label">
+                                    <label for="flare_stack_ttl" string="Total Package Price"/>
+                                </div>
+                                <field name="flare_stack_ttl" nolabel="1" class="oe_subtotal_footer_separator" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            </group>
+
+                        </page>
+
+                        <page string="PROSPECT FORM" name="estimate_quot_prospect_form">
+                            <group>
+                                <field name="ttl_flare_price"/>
+                                <field name="warranty_additional"/>
+                                <field name="ladder_price"/>
+                                <field name="ttl_ir_price"/>
+                                <field name="ttl_startup_price"/>
+                                <field name="ttl_spare_price"/>
+                                <field name="ttl_day_rate_price"/>
+                                <field name="ttl_hour_rate_price"/>
+                                <field name="ttl_day_rate_public_price"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+
+
+    <record id="crm_estimation_tree_majees" model="ir.ui.view">
+        <field name="name">crm.estimation.tree.majees</field>
+        <field name="model">crm.estimation</field>
+        <field name="arch" type="xml">
+            <tree create="0">
+                <field name="name"/>
+                <field name="client"/>
+                <field name="date_deadline"/>
+                <field name="location"/>
+            </tree>
+        </field>
+    </record>
+
+
+    <record id="earlier_revision_summary_tree_majees" model="ir.ui.view">
+        <field name="name">earlier.revision.summary.tree.majees</field>
+        <field name="model">earlier.revision.summary</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="earlier_revisions"/>
+                <field name="cost" widget="monetary"/>
+                <field name="wtd_perc"/>
+                <field name="remarks"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="earlier_revision_summary_form_majees" model="ir.ui.view">
+        <field name="name">earlier.revision.summary.form.majees</field>
+        <field name="model">earlier.revision.summary</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="earlier_revisions"/>
+                        <field name="cost" widget="monetary"/>
+                        <field name="wtd_perc"/>
+                        <field name="remarks"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+
+    <record id="view_estimation_search" model="ir.ui.view">
+        <field name="name">crm.estimation.search</field>
+        <field name="model">crm.estimation</field>
+        <field name="arch" type="xml">
+            <search string="Estimation">
+                <field name="opportunity_id"/>
+                <group expand="1" string="Group By">
+                    <filter string="Opportunity" name='user' context="{'group_by':'opportunity_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+
+
+
+
+    <record model="ir.actions.act_window" id="crm_estimation_all">
+        <field name="name">Estimations</field>
+        <field name="res_model">crm.estimation</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <!--<menuitem id="crm_menu_estimation"-->
+    <!--name="Estimations"-->
+    <!--parent="crm.crm_menu_root"-->
+    <!--action="crm_estimation_all"-->
+    <!--sequence="6"/>-->
+
+
+</odoo>
+

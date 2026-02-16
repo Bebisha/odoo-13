@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+
+    <record id="sale_view_order_form_inherited" model="ir.ui.view">
+        <field name="name">sale.view.order.form.inherited</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <field name="origin" position="before">
+                <field name="director_id"/>
+            </field>
+            <xpath expr="//page[@name='order_lines']" position="after">
+               <page string="Tab Info1" name="'tab_info1">
+
+
+                      <field name="first_content" required="0"/>
+
+
+
+
+               </page>
+                <page string="Flare System Design" name="flare-system">
+
+
+
+                      <field name="flare_system_design" >
+<!--                      <tree editable="bottom">-->
+<!--                          <control>-->
+<!--                                        <create name="add_product_control" string="Add a line"/>-->
+<!--                                        <create name="add_section_control" string="Add a section" context="{'default_display_type': 'line_section'}"/>-->
+<!--                                        <create name="add_note_control" string="Add a note" context="{'default_display_type': 'line_note'}"/>-->
+<!--                                    </control>-->
+<!--                         <field name="name"/>-->
+
+<!--                     </tree>-->
+                      </field>
+
+
+               </page>
+                <page string="Equipment Scope Of Supply" name="equipment_scope">
+
+
+                     <field name="equipment_scope_supply">
+<!--                     <tree editable="bottom">-->
+<!--                          <control>-->
+<!--                                        <create name="add_product_control" string="Add a line"/>-->
+<!--                                        <create name="add_section_control" string="Add a section" context="{'default_display_type': 'line_section'}"/>-->
+<!--                                        <create name="add_note_control" string="Add a note" context="{'default_display_type': 'line_note'}"/>-->
+<!--                                    </control>-->
+<!--                         <field name="name"/>-->
+
+<!--                     </tree>-->
+                     </field>
+
+
+
+               </page>
+                <page string="Equipment Spare Parts List" name="equipment_spare_parts">
+
+
+                     <field name="equipment_spare_parts" >
+<!--                     <tree editable="bottom">-->
+<!--                          <control>-->
+<!--                                        <create name="add_product_control" string="Add a line"/>-->
+<!--                                        <create name="add_section_control" string="Add a section" context="{'default_display_type': 'line_section'}"/>-->
+<!--                                        <create name="add_note_control" string="Add a note" context="{'default_display_type': 'line_note'}"/>-->
+<!--                                    </control>-->
+<!--                         <field name="name"/>-->
+
+<!--                     </tree>-->
+                     </field>
+               </page>
+                <page string="Technical Services" name="technician_services">
+
+
+                     <field name="technician_service">
+<!--                     <tree editable="bottom">-->
+<!--                          <control>-->
+<!--                                        <create name="add_product_control" string="Add a line"/>-->
+<!--                                        <create name="add_section_control" string="Add a section" context="{'default_display_type': 'line_section'}"/>-->
+<!--                                        <create name="add_note_control" string="Add a note" context="{'default_display_type': 'line_note'}"/>-->
+<!--                                    </control>-->
+<!--                         <field name="name"/>-->
+
+<!--                     </tree>-->
+                     </field>
+               </page> <page string="Terms and Conditions" name="terms_and_conditions">
+
+
+                     <field name="term_and_conditions">
+<!--                     <tree editable="bottom">-->
+<!--                          <control>-->
+<!--                                        <create name="add_product_control" string="Add a line"/>-->
+<!--                                        <create name="add_section_control" string="Add a section" context="{'default_display_type': 'line_section'}"/>-->
+<!--                                        <create name="add_note_control" string="Add a note" context="{'default_display_type': 'line_note'}"/>-->
+<!--                                    </control>-->
+<!--                         <field name="name"/>-->
+
+<!--                     </tree>-->
+                     </field>
+               </page>
+                <page string="Technical Notes" name="technical_notes">
+
+
+                     <field name="technical_notes"  widget="section_and_note_one2many">
+                     <tree editable="bottom">
+                          <control>
+                                        <create name="add_product_control" string="Add a line"/>
+                                        <create name="add_section_control" string="Add a section" context="{'default_display_type': 'line_section'}"/>
+                                        <create name="add_note_control" string="Add a note" context="{'default_display_type': 'line_note'}"/>
+                                    </control>
+                         <field name="name"/>
+
+                     </tree>
+                     </field>
+               </page>
+                <page string="Flare Equipment Specifications" name="flare_equipment">
+
+
+                     <field name="flare_equipment_spec">
+<!--                     <tree editable="bottom">-->
+<!--                          <control>-->
+<!--                                        <create name="add_product_control" string="Add a line"/>-->
+<!--                                        <create name="add_section_control" string="Add a section" context="{'default_display_type': 'line_section'}"/>-->
+<!--                                        <create name="add_note_control" string="Add a note" context="{'default_display_type': 'line_note'}"/>-->
+<!--                                    </control>-->
+<!--                         <field name="name"/>-->
+
+<!--                     </tree>-->
+                     </field>
+               </page>
+            </xpath>
+        </field>
+    </record>
+    </data>
+</odoo>

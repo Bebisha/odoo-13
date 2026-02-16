@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="custom_timesheet_validation_view_form" model="ir.ui.view">
+        <field name="name">custom.timesheet.validation.form</field>
+        <field name="model">custom.timesheet.validation</field>
+        <field name="arch" type="xml">
+            <form string="Validate Timesheets">
+                <!--Validate the timesheets of the selected employees-->
+                 <label for="validation_from_date" string="From"/>
+                 <div>
+                    <field name="validation_from_date" invisible="1"/>
+                    <field name="validation_date" invisible="1"/>
+                    <div class="o_row o_row_readonly">
+                        <field name="validation_from_date" class="oe_inline"/>
+                        <span class="oe_inline">
+                            <b>To</b>
+                        </span>
+                        <field name="validation_date" class="oe_inline"/>
+                    </div>
+                 </div>
+                <field name="validation_line_ids">
+                    <tree editable="bottom" create="false" delete="false">
+                        <field name="employee_id" readonly="1"/>
+                        <!--<field name="dept_manager_id"/>-->
+                        <field name="manager_id"/>
+                        <field name="validate"/>
+                    </tree>
+                </field>
+                <footer>
+                    <button type="object" string="Validate" name="action_validate" class="btn-primary"/>
+                    <button special="cancel" string="Cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="custom_timesheet_view_grid_by_employee_validation" model="ir.ui.view">
+        <field name="name">custom.timesheet.grid.employee.validation</field>
+        <field name="model">custom.timesheet</field>
+        <field name="inherit_id" eval="False"/>
+        <field name="arch" type="xml">
+            <grid string="Timesheets" adjustment="object" adjust_name="adjust_grid_custom_timesheet_validation" create="false">
+                <field name="employee_id" type="row" section="1"/>
+                <!--<field name="project_id" type="row"/>-->
+                <!--<field name="task_id" type="row"/>-->
+                <!--<field name="rfq_id" type="row"/>-->
+                <field name="date" type="col">
+                    <range name="week" string="Week" span="week" step="day"/>
+                    <range name="month" string="Month" span="month" step="day"/>
+                </field>
+                <button type="object" class="btn-primary" name="action_validate_timesheet" string="Validate"/>
+                <field name="unit_amount" type="measure" widget="float_time"/>
+            </grid>
+        </field>
+    </record>
+
+    <!--***********************************CURRENT WEEK**************************************************-->
+    <record id="action_custom_timesheet_current_week" model="ir.actions.act_window">
+        <field name="name">Validated Timesheets</field>
+        <field name="res_model">custom.timesheet</field>
+        <field name="view_mode">grid,tree</field>
+        <field name="search_view_id" ref="kg_flaroman.custom_timesheet_view_search"/>
+        <field name="context">{
+            'grid_anchor': (datetime.date.today()).strftime('%Y-%m-%d'),
+            'search_default_nonvalidated': True,
+            'search_default_my_team_timesheet': True,
+        }</field>
+    </record>
+
+    <record id="custom_timesheet_action_view_currrent_week_grid" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">grid</field>
+        <field name="view_id" ref="custom_timesheet_view_grid_by_employee_validation"/>
+        <field name="act_window_id" ref="action_custom_timesheet_current_week"/>
+    </record>
+
+    <record id="custom_timesheet_action_view_current_week_tree" model="ir.actions.act_window.view">
+        <field name="sequence" eval="3"/>
+        <field name="view_mode">tree</field>
+        <field name="view_id" ref="kg_flaroman.custom_timesheet_tree"/>
+        <field name="act_window_id" ref="action_custom_timesheet_current_week"/>
+    </record>
+
+    <record id="custom_timesheet_action_view_current_week_form" model="ir.actions.act_window.view">
+        <field name="sequence" eval="5"/>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="kg_flaroman.custom_timesheet_form"/>
+        <field name="act_window_id" ref="action_custom_timesheet_current_week"/>
+    </record>
+
+
+    <!--***********************************LAST WEEK**************************************************-->
+    <record id="action_custom_timesheet_previous_week" model="ir.actions.act_window">
+        <field name="name">Validated Timesheets</field>
+        <field name="res_model">custom.timesheet</field>
+        <field name="view_mode">grid,tree</field>
+        <field name="search_view_id" ref="kg_flaroman.custom_timesheet_view_search"/>
+        <field name="context">{
+            'grid_anchor': (datetime.date.today() - relativedelta(weeks=1)).strftime('%Y-%m-%d'),
+            'search_default_nonvalidated': True,
+            'search_default_my_team_timesheet': True,
+        }</field>
+    </record>
+
+    <record id="custom_timesheet_action_view_previous_week_grid" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">grid</field>
+        <field name="view_id" ref="custom_timesheet_view_grid_by_employee_validation"/>
+        <field name="act_window_id" ref="action_custom_timesheet_previous_week"/>
+    </record>
+
+    <record id="custom_timesheet_action_view_previous_week_tree" model="ir.actions.act_window.view">
+        <field name="sequence" eval="3"/>
+        <field name="view_mode">tree</field>
+        <field name="view_id" ref="kg_flaroman.custom_timesheet_tree"/>
+        <field name="act_window_id" ref="action_custom_timesheet_previous_week"/>
+    </record>
+
+    <record id="custom_timesheet_action_view_previous_week_form" model="ir.actions.act_window.view">
+        <field name="sequence" eval="5"/>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="kg_flaroman.custom_timesheet_form"/>
+        <field name="act_window_id" ref="action_custom_timesheet_previous_week"/>
+    </record>
+
+    <!--***********************************LAST MONTH**************************************************-->
+    <record id="action_custom_timesheet_previous_month" model="ir.actions.act_window">
+        <field name="name">Validated Timesheets</field>
+        <field name="res_model">custom.timesheet</field>
+        <field name="view_mode">grid,tree</field>
+        <field name="search_view_id" ref="kg_flaroman.custom_timesheet_view_search"/>
+        <field name="context">{
+            'grid_anchor': (datetime.date.today() - relativedelta(months=1)).strftime('%Y-%m-%d'), 'grid_range': 'month',
+            'search_default_nonvalidated': True,
+            'search_default_my_team_timesheet': True,
+        }</field>
+    </record>
+
+    <record id="custom_timesheet_action_view_previous_month_grid" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">grid</field>
+        <field name="view_id" ref="custom_timesheet_view_grid_by_employee_validation"/>
+        <field name="act_window_id" ref="action_custom_timesheet_previous_month"/>
+    </record>
+
+    <record id="custom_timesheet_action_view_previous_month_tree" model="ir.actions.act_window.view">
+        <field name="sequence" eval="3"/>
+        <field name="view_mode">tree</field>
+        <field name="view_id" ref="kg_flaroman.custom_timesheet_tree"/>
+        <field name="act_window_id" ref="action_custom_timesheet_previous_month"/>
+    </record>
+
+    <record id="custom_timesheet_action_view_previous_month_form" model="ir.actions.act_window.view">
+        <field name="sequence" eval="5"/>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="kg_flaroman.custom_timesheet_form"/>
+        <field name="act_window_id" ref="action_custom_timesheet_previous_month"/>
+    </record>
+
+    <menuitem name="To Validate" id="menu_custom_timesheet_grid_validate" parent="kg_flaroman.timesheet_menu_root" sequence="2" groups="kg_flaroman.group_timesheet_manager"/>
+    <menuitem name="Current Week" id="menu_custom_timesheet_grid_validate_current_week" parent="menu_custom_timesheet_grid_validate" sequence="1" action="action_custom_timesheet_current_week" groups="kg_flaroman.group_timesheet_manager"/>
+    <menuitem name="Last Week" id="menu_custom_timesheet_grid_validate_previous_week" parent="menu_custom_timesheet_grid_validate" sequence="2" action="action_custom_timesheet_previous_week" groups="kg_flaroman.group_timesheet_manager"/>
+    <menuitem name="Last Month" id="menu_custom_timesheet_grid_validate_previous_month" parent="menu_custom_timesheet_grid_validate" sequence="3" action="action_custom_timesheet_previous_month" groups="kg_flaroman.group_timesheet_manager"/>
+
+</odoo>

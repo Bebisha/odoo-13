@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ********************************************************** -->
+    <!-- **************************Groups************************** -->
+    <!-- ********************************************************** -->
+
+
+    <!--***********************ESTIMATION*************************-->
+    <record model="ir.module.category" id="module_category_estimation">
+        <field name="name">Estimation</field>
+        <field name="sequence">15</field>
+    </record>
+
+    <record id="group_hr_user" model="res.groups">
+        <field name="name">Estimation User</field>
+        <field name="category_id" ref="module_category_estimation"/>
+        <field name="implied_ids" eval="[(6, 0, [ref('base.group_user')])]"/>
+    </record>
+
+    <record id="group_hr_manager" model="res.groups">
+        <field name="name">Estimation Manager</field>
+        <field name="category_id" ref="module_category_estimation"/>
+        <field name="implied_ids" eval="[(4, ref('kg_flaroman.group_hr_user'))]"/>
+    </record>
+
+    <record id="group_hr_management" model="res.groups">
+        <field name="name">Management</field>
+        <field name="category_id" ref="module_category_estimation"/>
+        <field name="implied_ids" eval="[(4, ref('base.user_admin')),(4, ref('kg_flaroman.group_hr_user')),(4, ref('kg_flaroman.group_hr_manager'))]"/>
+    </record>
+
+    <!--********************************************TIMESHEET*******************************************************-->
+
+    <record model="ir.module.category" id="module_category_timesheet">
+        <field name="name">Timesheet</field>
+        <field name="sequence">15</field>
+    </record>
+
+    <record id="group_timesheet_user" model="res.groups">
+        <field name="name">Timesheet User</field>
+        <field name="category_id" ref="module_category_timesheet"/>
+        <field name="implied_ids" eval="[(6, 0, [ref('base.group_user')])]"/>
+    </record>
+
+    <record id="group_timesheet_manager" model="res.groups">
+        <field name="name">Timesheet Manager</field>
+        <field name="category_id" ref="module_category_timesheet"/>
+        <field name="implied_ids" eval="[(6, 0, [ref('kg_flaroman.group_timesheet_user')])]"/>
+    </record>
+
+
+    <record id="group_project_rfq_manager" model="res.groups">
+        <field name="name">Project/RFQ Manager</field>
+        <field name="category_id" ref="module_category_timesheet"/>
+        <field name="implied_ids" eval="[(4, ref('kg_flaroman.group_timesheet_manager'))]"/>
+    </record>
+
+    <record id="group_timesheet_admin" model="res.groups">
+        <field name="name">Timesheet Administrator</field>
+        <field name="category_id" ref="module_category_timesheet"/>
+        <field name="implied_ids" eval="[(6, 0, [ref('kg_flaroman.group_project_rfq_manager')])]"/>
+    </record>
+
+    <!-- *************************************************************** -->
+    <!-- **************************Record Rules************************** -->
+    <!-- *************************************************************** -->
+
+    <!-- *********************************TIMESHEET************************************-->
+
+    <record id="restrict_timesheet_user_wise" model="ir.rule">
+        <field name="name">Timesheet : Restrict Employee Records</field>
+        <field ref="kg_flaroman.model_custom_timesheet" name="model_id"/>
+        <field name="domain_force"> [('employee_id.user_id.id','=',user.id)]  </field>
+        <field name="perm_create" eval="0"/>
+        <field name="perm_write" eval="0"/>
+        <field name="perm_unlink" eval="0"/>
+        <field name="perm_read" eval="1"/>
+        <field name="groups" eval="[(4, ref('kg_flaroman.group_timesheet_user'))]"/>
+    </record>
+
+
+    <record id="restrict_timesheet_employee_managerwise" model="ir.rule">
+        <field name="name">Timesheet : Restrict Manager Employee Records</field>
+        <field ref="kg_flaroman.model_custom_timesheet" name="model_id"/>
+        <field name="domain_force"> ['|',('employee_id.user_id.id','=',user.id),('employee_id.parent_id.user_id.id','=',user.id)]  </field>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_unlink" eval="0"/>
+        <field name="perm_read" eval="1"/>
+        <field name="groups" eval="[(4, ref('kg_flaroman.group_timesheet_manager'))]"/>
+    </record>
+
+    <record id="restrict_employee_admin_wise" model="ir.rule">
+        <field name="name">Timesheet : Restrict Employee Admin Wise</field>
+        <field ref="kg_flaroman.model_custom_timesheet" name="model_id"/>
+        <field name="domain_force"> [(1,'=',1)]  </field>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_unlink" eval="1"/>
+        <field name="perm_read" eval="1"/>
+        <field name="groups" eval="[(4, ref('kg_flaroman.group_timesheet_admin'))]"/>
+    </record>
+
+    <!-- *********************************EMPLOYEE************************************-->
+
+    <record id="restrict_employee_managerwise" model="ir.rule">
+        <field name="name">Restrict Employee Manager Wise</field>
+        <field ref="hr.model_hr_employee" name="model_id"/>
+        <field name="domain_force"> ['|',('user_id.id','=',user.id),('parent_id.user_id.id','=',user.id)]  </field>
+        <field name="perm_create" eval="0"/>
+        <field name="perm_write" eval="0"/>
+        <field name="perm_unlink" eval="0"/>
+        <field name="perm_read" eval="1"/>
+        <field name="groups" eval="[(4, ref('group_timesheet_user')),(4, ref('group_timesheet_manager'))]"/>
+    </record>
+
+    <record id="all_employee" model="ir.rule">
+        <field name="name">All Employee</field>
+        <field ref="hr.model_hr_employee" name="model_id"/>
+        <field name="domain_force">[(1,'=',1)]</field>
+        <field name="groups" eval="[(4, ref('group_timesheet_admin'))]"/>
+    </record>
+
+    <record id="restrict_employee_public_managerwise" model="ir.rule">
+        <field name="name">Restrict Employee Public Manager Wise</field>
+        <field ref="hr.model_hr_employee_public" name="model_id"/>
+        <field name="domain_force"> ['|',('user_id.id','=',user.id),('parent_id.user_id.id','=',user.id)]  </field>
+        <field name="perm_create" eval="0"/>
+        <field name="perm_write" eval="0"/>
+        <field name="perm_unlink" eval="0"/>
+        <field name="perm_read" eval="1"/>
+        <field name="groups" eval="[(4, ref('group_timesheet_user')),(4, ref('group_timesheet_manager'))]"/>
+    </record>
+
+    <record id="all_employee_public" model="ir.rule">
+        <field name="name">All Employee Public</field>
+        <field ref="hr.model_hr_employee_public" name="model_id"/>
+        <field name="domain_force">[(1,'=',1)]</field>
+        <field name="groups" eval="[(4, ref('group_timesheet_admin'))]"/>
+    </record>
+
+
+    <!-- *********************************PROJECT************************************-->
+
+    <record id="restrict_project_user_wise" model="ir.rule">
+        <field name="name">Project : Restrict Employee Records</field>
+        <field ref="kg_flaroman.model_custom_project" name="model_id"/>
+        <field name="domain_force">[(1,'=',1)]  </field>
+        <field name="perm_create" eval="0"/>
+        <field name="perm_write" eval="0"/>
+        <field name="perm_unlink" eval="0"/>
+        <field name="perm_read" eval="1"/>
+        <field name="groups" eval="[(4, ref('kg_flaroman.group_timesheet_user')),(4, ref('kg_flaroman.group_timesheet_manager'))]"/>
+    </record>
+
+
+    <record id="restrict_project_employee_managerwise" model="ir.rule">
+        <field name="name">Project : Restrict Manager Employee Records</field>
+        <field ref="kg_flaroman.model_custom_project" name="model_id"/>
+        <field name="domain_force"> ['|',('create_uid','=',user.id),('created_employee.parent_id.user_id.id','=',user.id)]  </field>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_unlink" eval="1"/>
+        <field name="perm_read" eval="1"/>
+        <field name="groups" eval="[(4, ref('kg_flaroman.group_project_rfq_manager'))]"/>
+    </record>
+
+    <!-- *********************************RFQ************************************-->
+
+    <record id="restrict_rfq_employee_managerwise" model="ir.rule">
+        <field name="name">RFQ : Restrict Manager Employee Records</field>
+        <field ref="kg_flaroman.model_custom_rfq" name="model_id"/>
+        <field name="domain_force"> ['|',('create_uid','=',user.id),('created_employee.parent_id.user_id.id','=',user.id)]  </field>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_unlink" eval="1"/>
+        <field name="perm_read" eval="1"/>
+        <field name="groups" eval="[(4, ref('kg_flaroman.group_project_rfq_manager'))]"/>
+    </record>
+
+    <!-- *********************************TASK************************************-->
+
+    <record id="restrict_task_employee_managerwise" model="ir.rule">
+        <field name="name">Task : Restrict Manager Employee Records</field>
+        <field ref="kg_flaroman.model_custom_task" name="model_id"/>
+        <field name="domain_force"> ['|',('create_uid','=',user.id),('project_id.created_employee.parent_id.user_id.id','=',user.id)]  </field>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_unlink" eval="1"/>
+        <field name="perm_read" eval="1"/>
+        <field name="groups" eval="[(4, ref('kg_flaroman.group_project_rfq_manager'))]"/>
+    </record>
+
+</odoo>

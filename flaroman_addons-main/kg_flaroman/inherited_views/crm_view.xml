@@ -1,0 +1,803 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record model="ir.ui.view" id="crm_lead_inherit_form_view_1">
+        <field name="name">crm.lead.oppor.inherited.crm1</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="sale_crm.crm_case_form_view_oppor"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_sale_quotations_new']" position="attributes">
+                <attribute name="invisible">True</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record model="ir.ui.view" id="crm_case_kanban_view_leads_inherit">
+        <field name="name">crm.lead.kanban.lead.inherit</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_case_kanban_view_leads"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@class='oe_kanban_content']/div[1]" position="before">
+                <div><strong class="o_kanban_record_title"><field name="enquiry_number"/></strong></div>
+            </xpath>
+        </field>
+    </record>
+
+    <record model="ir.ui.view" id="crm_lead_inherit_tree_view">
+        <field name="name">crm.lead.tree.view</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_case_tree_view_leads"/>
+        <field name="arch" type="xml">
+            <xpath expr="field[@name='create_date']" position="before">
+                <field name="enquiry_number"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record model="ir.ui.view" id="crm_case_tree_view_oppor_inh">
+        <field name="name">crm.lead.tree.view</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_case_tree_view_oppor"/>
+        <field name="arch" type="xml">
+            <xpath expr="field[@name='user_id']" position="after">
+                <field name="support_user_id" optional="show"/>
+            </xpath>
+            <xpath expr="field[@name='probability']" position="replace">
+                <field name="go_get" />
+            </xpath>
+        </field>
+    </record>
+
+
+
+    <!--<record id="crm_lead_view_pivot_inherit" model="ir.ui.view">-->
+        <!--<field name="name">crm.lead.pivot.view.inherit</field>-->
+        <!--<field name="model">crm.lead</field>-->
+        <!--<field name="inherit_id" ref="crm_enterprise.crm_lead_view_pivot"/>-->
+        <!--<field name="arch" type="xml">-->
+            <!--<xpath expr="//field[@name='expected_revenue']" position="after">-->
+                <!--<field name="current_forecast_amount"  type="row"/>-->
+            <!--</xpath>-->
+        <!--</field>-->
+    <!--</record>-->
+
+
+    <record id="crm_opportunity_view_dashboard_inherit" model="ir.ui.view">
+        <field name="name">view.crm.lead.inherited2</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm_enterprise.crm_opportunity_view_dashboard"/>
+        <field name="arch" type="xml">
+            <xpath expr="//aggregate[@name='expected_revenue_aggregate']" position="replace">
+                <aggregate name="sales_revenue_aggregate" field="local_bid_value" string="Sales Revenue"
+                domain="[('stage_id.name', 'in', ['In Progress','Submitted/Quoted','TQ','Closing In'])]"/>
+                <aggregate name="expected_revenue_aggregate" field="go_get_value_report" string="Expected Revenue"
+                domain="[('stage_id.name', 'in', ['In Progress','Submitted/Quoted','TQ','Closing In'])]"/>
+            </xpath>
+            <xpath expr="//group/group[2]" position="replace">
+                <group col="1">
+                   <widget name="pie_chart" title="Win/Loss Ratio" attrs="{'groupby': 'won_status_related', 'domain': '[(\'won_status\', \'!=\', \'pending\')]'}"/>
+<!--                    <widget name="pie_chart" title="Sales Revenue/Expected Revenue" attrs="{'groupby': 'planned_revenue'}"/>-->
+<!--                    <view type="graph" ref="crm_opportunity_revenue_view_graph"/>-->
+                </group>
+            </xpath>
+            <xpath expr="//aggregate[@name='days_exceeding_closing']" position="after">
+                <aggregate name="current_forecast_amount" string="Current Forecast Amount" group_operator="sum" field="current_forecast_amount" widget="monetary"
+                domain="[('stage_id.name', 'in', ['In Progress','Submitted/Quoted','TQ','Closing In','On Hold'])]"/>
+                <aggregate name="future_forecast_amount" string="Future Forecast Amount" group_operator="sum" field="future_forecast_amount" widget="monetary"/>
+            </xpath>
+            <xpath expr="//aggregate[@name='opportunities']" position="replace">
+                <aggregate name="quoted_opportunities_count" string="Quoted Opportunities" group_operator="sum" field="quoted_opportunities_count"/>
+                <aggregate name="to_bid_opportunities_count" string="To Bid Opportunities" group_operator="sum" field="to_bid_opportunities_count"/>
+                <aggregate name="firm_opportunities_count" string="Firm Opportunities" group_operator="sum" field="firm_opportunities_count"/>
+                <aggregate name="total_firm_opportunities_count" string="Total Firm Opportunities" group_operator="sum" field="total_firm_opportunities_count"/>
+                <aggregate name="opportunities_logged" string="Total Opportunities Logged " group_operator="count" field="id" measure="__count__" domain="[('stage_id.name', 'in', ['New', 'In Progress','Submitted/Quoted','TQ','Closing In','Won','Declined','On Hold','Lost'])]"/>
+                <aggregate name="opportunities" string="Total Live Opportunities" group_operator="count" field="id" measure="__count__" domain="[('stage_id.name', 'in', ['In Progress','Submitted/Quoted','TQ','Closing In','New'])]"/>
+<!--                <aggregate name="total_opportunities" string="Total Opportunities" group_operator="count" field="id" measure="__count__"/>-->
+            </xpath>
+            <xpath expr="//aggregate[@name='days_to_assign']" position="replace">
+                <aggregate name="declined_budget_enquiry" string="Declined Budget Enquiry" field="id" group_operator="count"
+                    measure="__count__" domain="[('quotation_type', '=', 'budget'), ('stage_id.name', 'in', ['Declined'])]"/>
+            </xpath>
+            <xpath expr="//aggregate[@name='days_to_close']" position="replace">
+                <aggregate name="declined_firm_enquiry" string="Declined Firm Enquiry" field="id" group_operator="count"
+                    measure="__count__" domain="[('quotation_type', '=', 'firm'), ('stage_id.name', 'in', ['Declined'])]"/>
+            </xpath>
+            <xpath expr="//aggregate[@name='days_exceeding_closing']" position="replace"/>
+            <xpath expr="//formula[@name='prorated_revenue']" position="replace">
+<!--                <formula name="prorated_revenue" string="Avg. Go Get" value="record.prorated_revenue_aggregate/record.firm_opportunities_count" widget="monetary"/>-->
+                <formula name="prorated_revenue" string="Avg. Go Get" value="record.expected_revenue_aggregate / record.firm_opportunities_count"
+                         widget="monetary"/>
+            </xpath>
+            <xpath expr="//formula[@name='deal_size']" position="replace">
+                <formula name="deal_size" string="Average Deal Size" value="record.expected_revenue_aggregate / record.total_firm_opportunities_count" widget="monetary"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_partners_form_crm2" model="ir.ui.view">
+        <field name="name">view.res.partner.form.crm.inherited2</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='country_id']" position="replace">
+                <field name="country_id" required="1" placeholder="Country" class="o_address_country" options="{&quot;no_open&quot;: True, &quot;no_create&quot;: True}" attrs="{'readonly': [('type', '=', 'contact'),('parent_id', '!=', False)]}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record model="ir.ui.view" id="quick_create_opportunity_form_inherit">
+        <field name="name">crm.lead.quick.form.view</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.quick_create_opportunity_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_id']" position="replace">
+                <field name="partner_id" required="1" widget="res_partner_many2one" context="{'res_partner_search_mode': 'customer', 'show_vat': True}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record model="ir.ui.view" id="view_crm_case_opportunities_filter_inherit">
+        <field name="name">crm.lead.search.opportunity</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.view_crm_case_opportunities_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="enquiry_number"/>
+            </xpath>
+        </field>
+    </record>
+
+
+    <record model="ir.ui.view" id="crm_team_inherit_form_view">
+        <field name="name">crm.team.form.view</field>
+        <field name="model">crm.team</field>
+        <field name="inherit_id" ref="sales_team.crm_team_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='member_ids']" position="replace">
+                <field name="member_ids" widget="many2many" options="{'not_delete': True}">
+                    <kanban quick_create="false" create="true" delete="true">
+                        <field name="id"/>
+                        <field name="name"/>
+                        <templates>
+                            <t t-name="kanban-box">
+                                <div class="oe_kanban_global_click" style="max-width: 200px">
+                                    <div class="o_kanban_record_top">
+                                        <img t-att-src="kanban_image('res.users', 'image_128', record.id.raw_value)" class="oe_avatar oe_kanban_avatar_smallbox o_image_40_cover mb0" alt="Avatar"/>
+                                        <div class="o_kanban_record_headings ml8">
+                                            <strong class="o_kanban_record_title"><field name="name"/></strong>
+                                        </div>
+                                    </div>
+                                </div>
+                            </t>
+                        </templates>
+                    </kanban>
+                </field>
+            </xpath>
+        </field>
+    </record>
+
+    <record model="ir.ui.view" id="crm_lead_inherit_form_view">
+        <field name="name">crm.lead.form.view</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+        <field name="arch" type="xml">
+            <button name="action_set_lost" position="after">
+                <field name="is_tq" invisible="1"/>
+                <button name="action_quotation_send" string="Send by Email" type="object" attrs="{'invisible':[('is_tq','=',False)]}" class="btn-primary"/>
+            </button>
+            <xpath expr="//field[@name='date_deadline']" position="replace">
+                <field name="date_deadline" invisible="1"/>
+                <field name="current_forecast_amount" invisible="1"/>
+                <field name="firm_opportunities_count" invisible="1"/>
+                <field name="to_bid_opportunities_count" invisible="1"/>
+                <field name="quoted_opportunities_count" invisible="1"/>
+            </xpath>
+            <xpath expr="//button[@name='action_sale_quotations_new']" position="replace">
+                <button string="New Quotation" name="action_sale_quotations_new" type="object" class="oe_highlight" invisible="1"/>
+            </xpath>
+            <xpath expr="//button[@name='action_view_sale_quotation']" position="replace">
+                <button class="oe_stat_button" type="object"
+                        name="action_view_sale_quotation" icon="fa-pencil-square-o" invisible="1" attrs="{'invisible': [('type', '=', 'lead')]}">
+                        <field name="quotation_count" widget="statinfo" string="Quotations" invisible="1"/>
+                </button>
+            </xpath>
+
+            <xpath expr="//page[@name='lead']" position="replace">
+                <page name="lead" string="Customer Info" attrs="{'invisible': [('type', '=', 'lead')]}">
+                    <group>
+                        <group string="Contact Information">
+                            <field name="partner_name"/>
+                            <label for="street" string="Address"/>
+                            <div class="o_address_format">
+                                <field name="street" placeholder="Street..." class="o_address_street"/>
+                                <field name="street2" placeholder="Street 2..." class="o_address_street"/>
+                                <field name="city" placeholder="City" class="o_address_city"/>
+                                <field name="state_id" class="o_address_state" placeholder="State" options="{&quot;no_open&quot;: True}"/>
+                                <field name="zip" placeholder="ZIP" class="o_address_zip"/>
+                                <field name="country_id" placeholder="Country" class="o_address_country" options="{&quot;no_open&quot;: True, &quot;no_create&quot;: True}"/>
+                            </div>
+                            <field name="website" widget="url" placeholder="e.g. https://www.odoo.com"/>
+                            <field name="lang_id"/>
+                        </group>
+                        <group class="mt48">
+                            <label for="contact_name"/>
+                            <div class="o_row">
+                                <field name="contact_name"/>
+                                <field name="title" placeholder="Title" domain="[]" options="{&quot;no_open&quot;: True}"/>
+                            </div>
+                            <field name="function"/>
+                            <field name="mobile" widget="phone" options="{'enable_sms': True}"/>
+                        </group>
+                        <group string="Marketing">
+                            <field name="campaign_id"/>
+                            <field name="medium_id"/>
+                            <field name="source_id"/>
+                        </group>
+                        <group string="Misc" name="Misc">
+                            <field name="day_open" groups="base.group_no_one"/>
+                            <field name="day_close" groups="base.group_no_one"/>
+                            <field name="referred"/>
+                            <field name="type" invisible="1"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+
+            <xpath expr="//button[@name='action_schedule_meeting']" position="before">
+                <button name="action_estimate_own" type="object"
+                    class="oe_stat_button" icon="fa-pencil-square-o"
+                    context="{'opportunity_id': id,'client': partner_id, 'search_default_opportunity_id': id}"
+                    attrs="{'invisible': [('type', '=', 'lead')]}">
+                    <div class="o_stat_info">
+                        <field name="estimation_count" class="o_stat_value"/>
+                        <span class="o_stat_text" attrs="{'invisible': [('estimation_count', '&lt;', 2)]}"> Estimations</span>
+                        <span class="o_stat_text" attrs="{'invisible': [('estimation_count', '&gt;', 1)]}"> Estimation</span>
+                    </div>
+                </button>
+                <button name="copy_estimation" type="object"
+                    class="oe_stat_button" icon="fa-pencil-square-o"
+                    context="{'select_lead': id}"
+                    attrs="{'invisible': [('type', '=', 'lead')]}">
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">Import Estimations</span>
+                    </div>
+
+                </button>
+            </xpath>
+
+            <xpath expr="//button[@name='action_set_lost']" position="after">
+                    <button string="New Estimation" name="action_create_estimation" type="object"  class="oe_highlight"/>
+            </xpath>
+            <xpath expr="/form/sheet/div[2]/h2" position="attributes">
+                <attribute name="invisible">True</attribute>
+            </xpath>
+
+             <xpath expr="/form/sheet/div[2]/h2" position="after">
+                 <div class="o_row">
+                     <label for="enquiry_number"/>
+                    <h2><field name="enquiry_number"/></h2>
+                 </div>
+            </xpath>
+
+            <xpath expr="/form/sheet/group/group[1]/field[@name='partner_id']" position="replace">
+                <field name="partner_id" required="1" string="Client" widget="res_partner_many2one"
+                    context="{'default_name': contact_name,
+                        'default_street': street,
+                        'default_city': city,
+                        'default_state_id': state_id,
+                        'default_zip': zip,
+                        'default_country_id': country_id,
+                        'default_function': function,
+                        'default_phone': phone,
+                        'default_mobile': mobile,
+                        'default_email': email_from,
+                        'default_user_id': user_id,
+                        'default_team_id': team_id,
+                        'default_website': website,
+                        'show_vat': True
+                        }" groups="base.group_no_one"/>
+             </xpath>
+            <xpath expr="/form/sheet/group/group[2]/field[@name='partner_id']" position="replace">
+                <field name="partner_id"
+                    widget="res_partner_many2one"
+                    string="Client" required="1"
+                    context="{'res_partner_search_mode': type == 'opportunity' and 'customer' or False,
+                        'default_name': contact_name or partner_name,
+                        'default_street': street,
+                        'default_is_company': type == 'opportunity' and contact_name == False,
+                        'default_company_name': type == 'opportunity' and partner_name,
+                        'default_street2': street2,
+                        'default_city': city,
+                        'default_title': title,
+                        'default_state_id': state_id,
+                        'default_zip': zip,
+                        'default_country_id': country_id,
+                        'default_function': function,
+                        'default_phone': phone,
+                        'default_mobile': mobile,
+                        'default_email': email_from,
+                        'default_user_id': user_id,
+                        'default_team_id': team_id,
+                        'default_website': website,
+                        'show_vat': True,
+                    }"
+                />
+             </xpath>
+
+            <!--<field name="partner_id" position="attributes">-->
+                 <!--<attribute name="string">Client</attribute>-->
+            <!--</field>-->
+             <xpath expr="/form/sheet/group" position="after">
+                 <group string="Project Info">
+                     <group>
+                         <field name="lead_type"/>
+                         <field name="end_user"/>
+                         <field name="project_id"/>
+                         <label for="street" string="End-User Location"/>
+                         <div class="o_address_format">
+                             <field name="street_1" placeholder="Street..." class="o_address_street"/>
+                             <field name="street_2" placeholder="Street 2..." class="o_address_street"/>
+                             <field name="city_1" placeholder="City" class="o_address_city"/>
+                             <field name="state_id_1" class="o_address_state" placeholder="State" options='{"no_open": True}'/>
+                             <field name="zip_1" placeholder="ZIP" class="o_address_zip"/>
+                             <field name="country_id_1" placeholder="Country" class="o_address_country" options='{"no_open": True, "no_create": True}'/>
+                         </div>
+                         <field name="quotation_type"/>
+                         <field name="product_id"/>
+                         <field name="flar_product_id"/>
+                         <field name="office_branch"/>
+                     </group>
+                     <group>
+                         <field name="enquiry_date"/>
+                         <field name="bid_date"/>
+                         <field name="actual_bid_date"/>
+                         <field name="currency_id"/>
+                         <field name="local_bid_value" string="Bid Value" required="1"/>
+                         <field name="planned_revenue" readonly="1" force_save="1" string="Final Bid Value"/>
+                         <field name="project_go" widget="Percent"/>
+                         <field name="fo_get" widget="Percent"/>
+                         <field name="go_get" widget="Percent"/>
+                         <field name="go_get_value"/>
+                     </group>
+                     <group>
+                         <field name="technical_clarification_type"/>
+                         <field name="technical_clarification" attrs="{'invisible': [('technical_clarification_type', 'in', ('attachment', 'empty'))]}"/>
+                         <field name="technical_document_ids" widget="many2many_binary" attrs="{'invisible': [('technical_clarification_type', 'in', ('text', 'empty'))]}"/>
+                         <field name="tech_date" attrs="{'invisible': [('technical_clarification_type', 'in', ('empty'))]}"/>
+                         <label for="expected_delivery"/>
+                         <div class="o_row">
+                             <field name="expected_delivery" required="1"/>
+                             <field name="date_type" required="1"/>
+                         </div>
+                         <label for="month" string="Expected award date"/>
+                         <div class="o_row">
+                             <field name="month" required="1"/>
+                             <field name="year"  required="1"/>
+                         </div>
+                         <button name="button_action_onchange_year" type="object"
+                            string="Load Forecast Lines" class="oe_highlight"/>
+                     </group>
+
+                 </group>
+             </xpath>
+
+            <field name="user_id" position="replace">
+                <field name="user_id" domain="[('share', '=', False)]" required="1" string="Bid Prepared By"
+                                    context="{'default_groups_ref': ['base.group_user', 'base.group_partner_manager', 'sales_team.group_sale_salesman_all_leads'], 'team_id': team_id}"/>
+                <field name="support_user_id"/>
+            </field>
+
+            <xpath expr="/form/sheet/notebook/page[1]" position="before">
+                <page string="Forcast Award By" >
+                    <field name="line_ids" nolabel="1">
+                        <tree editable="bottom">
+                            <field name="forcaste_year1"/>
+                            <field name="forcaste_percent"/>
+                            <field name="forcaste_amount" widget='monetary'/>
+                        </tree>
+                    </field>
+                     <group name="note_group" col="6">
+                        <group class="oe_subtotal_footer oe_right" colspan="2" name="sale_total">
+                            <field name="total_percentage"/>
+                                    <div class="oe_subtotal_footer_separator oe_inline o_td_label">
+                                        <label for="amount_total" />
+                                    </div>
+                            <field name="amount_total" nolabel="1" class="oe_subtotal_footer_separator" widget='monetary' options="{'currency_field': 'currency_id'}"/>
+                        </group>
+                        <div class="oe_clear"/>
+                    </group>
+                </page>
+                <page string="Equipment / Scope Of Supply" >
+                    <field name="scope_supply" nolabel="1">
+                        <tree editable="bottom">
+                            <field name="name"/>
+                        </tree>
+                    </field>
+                </page>
+            </xpath>
+
+        </field>
+    </record>
+
+    <record id="view_order_form_inherit" model="ir.ui.view">
+        <field name="name">view.order.form.inherit</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position='replace'>
+                <header>
+                    <field name="authorized_transaction_ids" invisible="1"/>
+                    <button name="payment_action_capture" type="object"
+                            string="Capture Transaction" class="oe_highlight"
+                            attrs="{'invisible': [('authorized_transaction_ids', '=', [])]}"/>
+                    <button name="payment_action_void" type="object"
+                            string="Void Transaction"
+                            confirm="Are you sure you want to void the authorized transaction? This action can't be undone."
+                            attrs="{'invisible': [('authorized_transaction_ids', '=', [])]}"/>
+                    <button name="%(sale.action_view_sale_advance_payment_inv)d" string="Create Invoice"
+                        type="action" class="btn-primary"
+                        attrs="{'invisible': [('invoice_status', '!=', 'to invoice')]}"/>
+                    <button name="%(sale.action_view_sale_advance_payment_inv)d" string="Create Invoice"
+                        type="action" context="{'default_advance_payment_method': 'percentage'}"
+                        attrs="{'invisible': ['|',('invoice_status', '!=', 'no'), ('state', '!=', 'sale')]}"/>
+                    <button name="action_quotation_send" string="Send by Email" type="object" states="quotation" class="btn-primary"/>
+                    <button name="action_quotation_send" type="object" string="Send PRO-FORMA Invoice"
+                      groups="sale.group_proforma_sales" class="btn-primary"
+                      attrs="{'invisible': ['|', ('state', '!=', 'draft'), ('invoice_count','&gt;=',1)]}" context="{'proforma': True}"/>
+                    <button name="action_confirm" id="action_confirm"
+                        string="Confirm" class="btn-primary" type="object"
+                        attrs="{'invisible': [('state', 'not in', ['sent'])]}"/>
+                    <button name="action_confirm"
+                        string="Confirm" type="object"
+                        attrs="{'invisible': [('state', 'not in', ['quotation'])]}"/>
+                    <button name="action_quotation_send" type="object" string="Send PRO-FORMA Invoice" groups="sale.group_proforma_sales" attrs="{'invisible': ['|', ('state', '=', 'quotation'), ('invoice_count','&gt;=',1)]}" context="{'proforma': True}"/>
+                    <button name="action_quotation_send" string="Send by Email" type="object" states="sent,sale"/>
+                    <button name="action_cancel" states="draft,approve,approve_by_manager,quotation,sent,sale" type="object" string="Cancel"/>
+                    <button name="action_draft" states="cancel" type="object" string="Set to Quotation"/>
+
+                    <button name="approve" states="draft" type="object" class="oe_highlight" string="Approve" groups="kg_flaroman.group_hr_management"/>
+                    <button name="approve_by_manager" states="approve" type="object" class="oe_highlight" string="Approve by Manager" groups="sales_team.group_sale_manager,kg_flaroman.group_hr_management"/>
+                    <button name="approve_by_ceo" states="approve_by_ceo" type="object" class="oe_highlight" string="Approve by CEO" groups="sales_team.group_sale_manager,kg_flaroman.group_hr_management"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,approve,approve_by_manager,quotation,sent,sale"/>
+                </header>
+            </xpath>
+
+            <xpath expr="//notebook/page/field[@name='order_line']/tree/field[@name='price_unit']" position="replace">
+                <field name="price_unit"  attrs="{'invisible': [('estimation_id', '=', False)]}"/>
+            </xpath>
+
+            <!--<xpath expr="//notebook/page/field[@name='order_line']/tree/field[@name='price_subtotal']" position="after">-->
+                <!--<field name="amount_total_converted" widget='monetary'  options="{'currency_field': 'new_currency_id'}" attrs="{'invisible': [('amount_total_converted', '=', 0)]}"/>-->
+            <!--</xpath>-->
+
+
+            <xpath expr="//notebook/page/field[@name='order_line']/tree/field[@name='price_subtotal']" position="replace">
+                <field name="price_subtotal"  attrs="{'invisible': [('estimation_id', '=', False)]}"/>
+            </xpath>
+
+            <xpath expr="//notebook/page/field[@name='order_line']/tree/field[@name='tax_id']" position="replace">
+                <field name="tax_id"  attrs="{'invisible': [('estimation_id', '=', False)]}"/>
+            </xpath>
+
+            <xpath expr="//notebook/page/field[@name='order_line']/tree/field[@name='product_uom']" position="after">
+                <field name="estimation_id" invisible="1"/>
+                <!--<field name="conversion_rate"/>-->
+            </xpath>
+
+            <xpath expr="//field[@name='sale_order_template_id']" position="after">
+                <field name="quotation_type"/>
+                <field name="estimation_id" attrs="{'invisible': [('quotation_type', '=', 'technical')]}"/>
+                <field name="contract_no"/>
+                <field name="team_id"/>
+                <field name="active"/>
+            </xpath>
+            <xpath expr="//page[@name='customer_signature']" position="after">
+                <page name="earlier_revisions" string="Estimation Earlier Revisions">
+                    <field name="earlier_revisions_summ_sale_ids" editable="bottom">
+                        <field name="name"/>
+                        <field name="earlier_revisions"/>
+                        <field name="cost" widget="monetary"/>
+                        <field name="wtd_perc"/>
+                        <field name="remarks"/>
+                    </field>
+                </page>
+            </xpath>
+            <xpath expr="//field[@name='payment_term_id']" position="after">
+                <field name="currency_id" readonly="0"/>
+                <field name="new_currency_id"/>
+                <field name="conversion_rate"/>
+            </xpath>
+            <xpath expr="//field[@name='amount_total']" position="after">
+                <!--<group class="oe_subtotal_footer oe_right" colspan="2" name="sale_total_converted">-->
+                    <field name="amount_total_converted" widget='monetary' attrs="{'invisible': [('amount_total_converted', '=', 0)]}" options="{'currency_field': 'new_currency_id'}"/>
+                <!--</group>-->
+            </xpath>
+
+         </field>
+    </record>
+
+
+    <!--<record id="timesheet_view_form_inherit1" model="ir.ui.view">-->
+        <!--<field name="name">timesheet.view.form.inherit</field>-->
+        <!--<field name="model">account.analytic.line</field>-->
+        <!--<field name="inherit_id" ref="timesheet_grid.timesheet_view_form"/>-->
+        <!--<field name="arch" type="xml">-->
+            <!--<xpath expr="/form/*" position="before">-->
+                <!--<header>-->
+                    <!--<button name="approve_account_analytic_line" string="Approve" attrs="{'invisible':['|',('state', '=', 'approved'),('validated','=', True)]}" class='oe_highlight' type="object" groups="kg_flaroman.group_hr_management"/>-->
+                    <!--<field name="state" widget="statusbar"/>-->
+                <!--</header>-->
+                <!--<group name="timesheet_progress_check" attrs="{'invisible': ['|',('state', '=', 'approved'),('progress', '&lt;', 90)]}">-->
+                    <!--<div class="alert alert-warning" role="alert">-->
+                        <!--Please approve this timesheet since the progress has gone above 90%...-->
+                    <!--</div>-->
+                <!--</group>-->
+            <!--</xpath>-->
+
+            <!--<xpath expr="//field[@name='date']" position="before">-->
+                <!--<field name="validated"/>-->
+            <!--</xpath>-->
+            <!--<xpath expr="//field[@name='employee_id']" position="after">-->
+                <!--<field name="remarks"/>-->
+                <!--<field name="department_id"/>-->
+                <!--<field name="team_id"/>-->
+                <!--<field name="task_id"/>-->
+                <!--<field name="department_hours"/>-->
+                <!--<field name="progress" widget="progressbar"/>-->
+            <!--</xpath>-->
+            <!--<xpath expr="//field[@name='project_id']" position="replace">-->
+                <!--<field name="project_id" options="{'no_quick_create': True, 'no_create_edit' : True}" string="Project/RFQ" context="{'form_view_ref': 'project.project_project_view_form_simplified',}" domain="[('active','=',True)]" />-->
+            <!--</xpath>-->
+            <!--&lt;!&ndash;<xpath expr="//field[@name='date']" position="after">&ndash;&gt;-->
+                <!--&lt;!&ndash;<field name="project_quotation"/>&ndash;&gt;-->
+                <!--&lt;!&ndash;<field name="rfq_id" context="{'form_view_ref': 'project.project_project_view_form_simplified',}"  domain="[('state','=','draft'),('active','=',True)]" attrs="{'invisible':[('project_quotation','=','project')]}"/>&ndash;&gt;-->
+            <!--&lt;!&ndash;</xpath>&ndash;&gt;-->
+
+         <!--</field>-->
+    <!--</record>-->
+
+
+    <!--<record id="timesheet_view_form_inherit" model="ir.ui.view">-->
+        <!--<field name="name">timesheet.view.form.inherit</field>-->
+        <!--<field name="model">account.analytic.line</field>-->
+        <!--<field name="inherit_id" ref="timesheet_custom.hr_timesheet_line_custom_form"/>-->
+        <!--<field name="arch" type="xml">-->
+            <!--<xpath expr="/form/*" position="before">-->
+                <!--<header>-->
+                    <!--<button name="approve_account_analytic_line" string="Approve" attrs="{'invisible':['|',('state', '=', 'approved'),('validated','=', True)]}" class='oe_highlight' type="object" groups="kg_flaroman.group_hr_management"/>-->
+                    <!--<field name="state" widget="statusbar"/>-->
+                <!--</header>-->
+                <!--<group name="timesheet_progress_check" attrs="{'invisible': ['|',('state', '=', 'approved'),('progress', '&lt;', 90)]}">-->
+                    <!--<div class="alert alert-warning" role="alert">-->
+                        <!--Please approve this timesheet since the progress has gone above 90%...-->
+                    <!--</div>-->
+                <!--</group>-->
+            <!--</xpath>-->
+            <!--<xpath expr="//field[@name='date']" position="before">-->
+                <!--<field name="validated"/>-->
+            <!--</xpath>-->
+            <!--<xpath expr="//field[@name='name']" position="after">-->
+                <!--<field name="project_id"  options="{'no_quick_create': True, 'no_create_edit' : True}" string="Project/RFQ" context="{'form_view_ref': 'project.project_project_view_form_simplified',}" domain="[('active','=',True)]" />-->
+                <!--<field name="remarks"/>-->
+                <!--<field name="department_id"/>-->
+                <!--<field name="team_id"/>-->
+                <!--<field name="task_id"/>-->
+                <!--<field name="department_hours"/>-->
+                <!--<field name="progress" widget="progressbar"/>-->
+            <!--</xpath>-->
+            <!--&lt;!&ndash;<xpath expr="//field[@name='date']" position="after">&ndash;&gt;-->
+                <!--&lt;!&ndash;<field name="project_quotation"/>&ndash;&gt;-->
+                <!--&lt;!&ndash;&lt;!&ndash;<field name="rfq_id" context="{'form_view_ref': 'project.project_project_view_form_simplified',}"  domain="[('state','=','draft'),('active','=',True)]" attrs="{'invisible':[('project_quotation','=','project')]}"/>&ndash;&gt;&ndash;&gt;-->
+            <!--&lt;!&ndash;</xpath>&ndash;&gt;-->
+
+         <!--</field>-->
+    <!--</record>-->
+
+
+    <!--<record id="timesheet_view_tree_user_inherit" model="ir.ui.view">-->
+        <!--<field name="name">timesheet.view.tree.user.inherit</field>-->
+        <!--<field name="model">account.analytic.line</field>-->
+        <!--<field name="inherit_id" ref="hr_timesheet.timesheet_view_tree_user"/>-->
+        <!--<field name="arch" type="xml">-->
+            <!--<xpath expr="//tree" position="attributes">-->
+                <!--<attribute name="editable" />-->
+            <!--</xpath>-->
+
+         <!--</field>-->
+    <!--</record>-->
+
+
+    <!--<record id="timesheet_view_tree_user_inherit1" model="ir.ui.view">-->
+        <!--<field name="name">timesheet.view.tree.user.inherit</field>-->
+        <!--<field name="model">account.analytic.line</field>-->
+        <!--<field name="inherit_id" ref="hr_timesheet.hr_timesheet_line_tree"/>-->
+        <!--<field name="arch" type="xml">-->
+            <!--<xpath expr="//tree" position="attributes">-->
+                <!--<attribute name="editable" />-->
+            <!--</xpath>-->
+
+         <!--</field>-->
+    <!--</record>-->
+
+
+    <!--<record id="edit_project_inherit" model="ir.ui.view">-->
+        <!--<field name="name">edit.project.inherit</field>-->
+        <!--<field name="model">project.project</field>-->
+        <!--<field name="inherit_id" ref="project.edit_project"/>-->
+        <!--<field name="arch" type="xml">-->
+            <!--<xpath expr="//field[@name='partner_id']" position="after">-->
+                <!--<field name="team_id"/>-->
+            <!--</xpath>-->
+            <!--<xpath expr="//field[@name='active']" position="replace">-->
+                <!--<field name="active"/>-->
+            <!--</xpath>-->
+        <!--</field>-->
+    <!--</record>-->
+
+    <record id="branch_tree_view" model="ir.ui.view">
+    <field name="name">hr.branch.tree.view</field>
+    <field name="model">hr.branch</field>
+    <field name="arch" type="xml">
+        <tree string="Branch">
+            <field name="name"/>
+        </tree>
+    </field>
+    </record>
+
+    <record id="hr_branch_form_view" model="ir.ui.view">
+    <field name="name">hr.branch.form.view</field>
+    <field name="model">hr.branch</field>
+    <field name="arch" type="xml">
+        <form>
+            <sheet>
+                <group>
+                <field name="name"  placeholder="Name" required="1"/>
+                </group>
+            </sheet>
+        </form>
+    </field>
+    </record>
+
+    <record id="action_hr_branch" model="ir.actions.act_window">
+        <field name="name">Branch</field>
+        <field name="res_model">hr.branch</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+    <menuitem id="menu_hr_branch" parent="crm.crm_menu_root" action="action_hr_branch" name="Branch" sequence="6"/>
+
+
+    <record id="view_department_form_inherit" model="ir.ui.view">
+        <field name="name">hr.department.inherit</field>
+        <field name="model">hr.department</field>
+        <field name="inherit_id" ref="hr.view_department_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='manager_id']" position="after">
+                <field name="number_of_hours"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_calendar_event_calendar_inherit" model="ir.ui.view">
+        <field name="name">view.calendar.event.calendar.view.inherit.dashboard</field>
+        <field name="model">calendar.event</field>
+        <field name="inherit_id" ref="calendar.view_calendar_event_calendar"/>
+        <field name="arch" type="xml">
+            <xpath expr="/calendar" position="replace">
+                <calendar js_class="attendee_calendar"  event_limit="5"  quick_add="False" string="Meetings" date_start="start" date_stop="stop" date_delay="duration" all_day="allday" event_open_popup="true" color="name">
+                    <field name="attendee_status"/>
+                    <field name="partner_ids" widget="many2many_tags_avatar" write_model="calendar.contacts" write_field="partner_id" avatar_field="image_128"/>
+                    <field name="is_highlighted" invisible="1"/>
+                    <field name="description"/>
+                    <field name="categ_ids"/>
+                </calendar>
+            </xpath>
+        </field>
+    </record>
+
+
+
+    <record id="product_template_only_form_view_inherit" model="ir.ui.view">
+        <field name="name">product.template.view.form.inherit</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_only_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='default_code']" position="replace">
+                <field name="default_code" required="1"/>
+            </xpath>
+         </field>
+    </record>
+
+    <record id="product_normal_form_view_inherit" model="ir.ui.view">
+        <field name="name">product._normal.form.view.inherit</field>
+        <field name="model">product.product</field>
+        <field name="inherit_id" ref="product.product_normal_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='default_code']" position="replace">
+                <field name="default_code" required="1"/>
+            </xpath>
+         </field>
+    </record>
+
+    <record id="product_template_only_form_view_inherit1" model="ir.ui.view">
+        <field name="name">product.template.view.form.inherit1</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='sales']" position="replace">
+                <page string="Sales" name="sales">
+                    <group name="sale" invisible="1">
+                        <group name="email_template_and_project" invisible="1"/>
+                    </group>
+                    <group string="Sales Description" name="description">
+                        <field name="description_sale" nolabel="1" placeholder="This note is added to sales orders and invoices."/>
+                    </group>
+                </page>
+                <page string="Raw Materials" name="raw" attrs="{'invisible': [('raw_material', '=', True)]}">
+                    <field name="raw_material_ids" domain="[('raw_material','=',True)]"/>
+                </page>
+            </xpath>
+            <xpath expr="//page[@name='purchase']" position="replace">
+                <page string="Purchase" name="purchase" invisible="1">
+                    <group name="purchase">
+                        <group string="Vendor Bills" name="bill"/>
+                    </group>
+                </page>
+            </xpath>
+            <xpath expr="//div[@name='options']" position="inside">
+                <div>
+                    <field name="raw_material"/>
+                    <label for="raw_material"/>
+                </div>
+            </xpath>
+            <xpath expr="//field[@name='list_price']" position="replace">
+                <field name="list_price" class="oe_inline" widget="monetary" attrs="{'readonly': [('sale_ok', '=', False)]}" options="{'currency_field': 'currency_id', 'field_digits': True}"/>
+            </xpath>
+            <xpath expr="//field[@name='uom_id']" position="replace">
+                <field name="uom_id" options="{'no_create': True}"/>
+            </xpath>
+            <xpath expr="//field[@name='uom_po_id']" position="replace">
+                <field name="uom_po_id" options="{'no_create': True}"/>
+            </xpath>
+         </field>
+    </record>
+
+    <record id="crm.crm_lead_action_pipeline" model="ir.actions.act_window">
+        <field name="context">{
+                'default_type': 'opportunity',
+        }</field>
+    </record>
+
+
+    <record id="product_template_search_view_inherit1" model="ir.ui.view">
+        <field name="name">product.template.search.inherit</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_search_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='filter_to_sell']" position="after">
+                <filter string="Raw Material" name="filter_raw_material" domain="[('raw_material','=',True)]"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="sale.product_template_action" model="ir.actions.act_window">
+        <field name="context">{"search_default_filter_to_sell":1,"search_default_filter_raw_material":1, "sale_multi_pricelist_product_template": 1}</field>
+    </record>
+
+    <record model="ir.ui.view" id="crm_lead_inherit_stage">
+        <field name="name">crm.stage.inherited.crm1</field>
+        <field name="model">crm.stage</field>
+        <field name="inherit_id" ref="crm.crm_stage_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='fold']" position="after">
+                <field name="tq" string="TQ"/>
+                <field name="new" string="New"/>
+                <field name="in_progress" string="In Progress"/>
+                <field name="submitted" string="Submitted"/>
+                <field name="closing" string="Closing"/>
+                <field name="hold" string="Hold"/>
+                <field name="lost" string="Lost"/>
+                <field name="declined" string="Declined"/>
+            </xpath>
+        </field>
+    </record>
+    <menuitem id="menu_currency_conf" parent="crm.crm_menu_config" action="base.action_currency_form" name="Currency" sequence="6"/>
+</odoo>

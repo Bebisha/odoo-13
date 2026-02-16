@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="custom_timesheet_tree" model="ir.ui.view">
+        <field name="name">custom.timesheet.tree</field>
+        <field name="model">custom.timesheet</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="date"/>
+                <field name="employee_id" required="1"/>
+                <field name="name" readonly="1"/>
+                <field name="project_quotation"/>
+                <field name="unit_amount" sum="Total" widget="float_time"/>
+                <field name="validated" readonly="1"/>
+                <field name="company_id" invisible="1"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="custom_timesheet_form" model="ir.ui.view">
+        <field name="name">custom.timesheet.form</field>
+        <field name="model">custom.timesheet</field>
+        <field name="arch" type="xml">
+            <form>
+                <!--<header>-->
+                    <!--<button name="approve_account_analytic_line" string="Approve" attrs="{'invisible':['|',('state', '=', 'approved')]}" class='oe_highlight' type="object" groups="kg_flaroman.group_hr_management"/>-->
+                    <!--<field name="state" widget="statusbar"/>-->
+                <!--</header>-->
+                <!--<group name="timesheet_progress_check" attrs="{'invisible': ['|',('state', '=', 'approved'),('progress', '&lt;', 90)]}">-->
+                    <!--<div class="alert alert-warning" role="alert">-->
+                        <!--Please approve this timesheet since the progress has gone above 90%...-->
+                    <!--</div>-->
+                <!--</group>-->
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="validated" readonly="1"/>
+                            <field name="date"/>
+                            <field name="name" readonly="1"/>
+                            <field name="employee_id" required="1"/>
+                            <field name="project_quotation"/>
+                            <field name="project_id" attrs="{'invisible': [('project_quotation', '=', 'rfq')]}"/>
+                            <field name="rfq_id" attrs="{'invisible': [('project_quotation', '=', 'project')]}"/>
+                            <field name="team_id"/>
+                            <field name="task_id" context="{'default_project_id': project_id}" attrs="{'invisible': [('project_quotation', '=', 'rfq')]}"/>
+                            <field name="remarks"/>
+                        </group>
+                        <group>
+                            <field name="department_id"/>
+                            <field name="dept_manager_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="amount"/>
+                            <field name="unit_amount" widget="float_time"/>
+                            <field name="total_hours" readonly="1" widget="float_time"/>
+                            <field name="user_id" readonly="1"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="custom_timesheet_view_grid" model="ir.ui.view">
+        <field name="name">custom.timesheet.report</field>
+        <field name="model">custom.timesheet</field>
+        <field name="inherit_id" eval="False"/>
+        <field name="arch" type="xml">
+            <grid string="Timesheets" adjustment="object" adjust_name="adjust_grid_custom_timesheet">
+                <field name="employee_id" type="row" section="1"/>
+                <!--<field name="project_id" type="row"/>-->
+                <!--<field name="task_id" type="row"/>-->
+                <!--<field name="rfq_id" type="row"/>-->
+                <field name="date" type="col">
+                    <range name="week" string="Week" span="week" step="day"/>
+                    <range name="month" string="Month" span="month" step="day"/>
+                </field>
+                <field name="unit_amount" type="measure" widget="float_time"/>
+            </grid>
+        </field>
+    </record>
+
+
+    <record id="custom_timesheet_view_search" model="ir.ui.view">
+        <field name="name">custom.timesheet.search</field>
+        <field name="model">custom.timesheet</field>
+        <field name="mode">primary</field>
+        <field name="arch" type="xml">
+            <search string="Timesheet">
+                <field name="date"/>
+                <field name="employee_id"/>
+                <field name="project_id"/>
+                <field name="task_id"/>
+                <field name="name"/>
+                <separator/>
+                <filter name="validated" string="Validated" domain="[('validated', '=', True)]"/>
+                <filter name="nonvalidated" string="Non Validated" domain="[('validated', '=', False)]"/>
+                <filter name="my_team_timesheet" string="My Team" domain="[('employee_id.user_id.id', '=', uid)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record model="ir.actions.act_window" id="custom_timesheet_action">
+        <field name="name">Timesheet</field>
+        <field name="res_model">custom.timesheet</field>
+        <field name="view_mode">grid,tree,form</field>
+        <field name="search_view_id" ref="custom_timesheet_view_search"/>
+        <field name="context">{
+            'search_default_nonvalidated': True,
+            'search_default_my_team_timesheet': True,
+        }</field>
+    </record>
+
+
+    <record id="custom_timesheet_action_grid" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">grid</field>
+        <field name="view_id" ref="custom_timesheet_view_grid"/>
+        <field name="act_window_id" ref="custom_timesheet_action"/>
+    </record>
+
+    <record id="custom_timesheet_action_tree" model="ir.actions.act_window.view">
+        <field name="sequence" eval="3"/>
+        <field name="view_mode">tree</field>
+        <field name="view_id" ref="custom_timesheet_tree"/>
+        <field name="act_window_id" ref="custom_timesheet_action"/>
+    </record>
+
+    <record id="custom_timesheet_action_form" model="ir.actions.act_window.view">
+        <field name="sequence" eval="5"/>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="custom_timesheet_form"/>
+        <field name="act_window_id" ref="custom_timesheet_action"/>
+    </record>
+
+
+    <menuitem id="timesheet_menu_root" name="Timesheet" web_icon="kg_flaroman,static/description/icon_timesheet.png" sequence="56"/>
+
+    <menuitem id="menu_timesheets" name="Timesheet" parent="timesheet_menu_root" action="custom_timesheet_action" sequence="1"/>
+
+
+
+    <!-- Duplicate Button in action menu -->
+    <record id="model_custom_timesheet_server_action" model="ir.actions.server">
+        <field name="name">Duplicate</field>
+        <field name="model_id" ref="model_custom_timesheet"/>
+        <field name="binding_model_id" ref="kg_flaroman.model_custom_timesheet"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">action = records.action_duplicate()</field>
+    </record>
+
+
+</odoo>
